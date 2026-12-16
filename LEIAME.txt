@@ -1,0 +1,79 @@
+PLATAFORMA 13
+Jogo de ação e sobrevivência em português do Brasil
+Um jogador • 13 ondas • HTML5, JavaScript e Canvas
+
+COMO ABRIR
+
+1. Extraia o conteúdo do ZIP para uma pasta.
+2. Abra index.html no Chrome, Edge ou Firefox atualizado.
+3. Clique em JOGAR ou pressione Enter. COMO JOGAR traz a história, os
+   controles e o guia dos infectados.
+
+O jogo roda localmente. Os gráficos, as fontes e o código estão dentro de
+index.html. A trilha e os efeitos usam Web Audio. O som começa após o primeiro
+clique ou toque. O navegador guarda o recorde e as opções no armazenamento
+local quando disponível. Cada navegador e endereço mantém o seu próprio recorde.
+
+OBJETIVO
+
+Lia é técnica de som na rodoviária de Santa Bruma. O último ônibus de resgate
+está na plataforma 13. Sobreviva a 13 ondas, vença o Cobrador, elimine os
+infectados restantes e conduza Lia até a marca de embarque na porta do ônibus.
+
+Novos inimigos entram durante 35 segundos em cada onda. Observe os alertas
+vermelhos nas entradas. Quando o tempo acabar, elimine os que sobrarem.
+O contato com infectados reduz a vida. Pegue os kits verdes para recuperar
+até 15 pontos. A partida termina se a vida chegar a zero.
+
+CONTROLES NO COMPUTADOR
+
+W A S D ou setas     Mover Lia
+Mouse                Mirar
+Botão esquerdo       Segurar para disparar
+E                    Atrair a horda para o alto-falante indicado na mira
+Q                    Emitir um pulso que empurra os inimigos próximos
+1                    Selecionar Eco
+2                    Selecionar a arma especial após a segunda onda
+1, 2 ou 3            Escolher a opção correspondente na tela de melhorias
+Esc                  Pausar ou continuar
+M                    Ligar ou desligar o som
+F                    Alternar tela cheia quando o navegador permitir
+
+TOQUE
+
+O modo horizontal dá mais espaço para enxergar a arena. Arraste o controle
+esquerdo para andar e o direito para mirar e disparar. Mantenha o dedo no
+centro do controle direito para disparar com mira automática. Os botões ao
+lado ativam o aviso, o pulso e a troca de arma.
+
+ESTRATÉGIA
+
+• Duas cargas de bateria por onda. O aviso e o pulso gastam uma carga cada.
+  Aponte para um dos três alto-falantes e use E para atrair a horda por quatro
+  segundos. Uma carga de reserva permite usar Q quando estiver cercado.
+• Eco tem energia ilimitada. Após a onda 2, escolha Grave, que empurra grupos
+  em cone, ou Faísca, uma descarga que salta entre até quatro alvos.
+  Use Eco enquanto a arma especial recarrega.
+• Após as ondas 4, 6, 8, 10 e 12, escolha uma de três melhorias sorteadas.
+  Abates rápidos em sequência multiplicam os pontos até cinco vezes.
+• O Arrastado cerca em grupo. O Disparado investe em linha reta. O Brutamontes
+  empurra Lia. Atraia a investida do Cobrador para uma pilastra com um aviso
+  e aproveite os segundos em que ele fica vulnerável.
+
+CONTEÚDO E EDIÇÃO
+
+index.html     Jogo completo e código-fonte. Abra em um editor de texto.
+assets/        Sprites recortados, capa, textura, fontes e licenças das fontes.
+originais/     Ilustrações e folhas de sprites originais em PNG.
+LEIAME.txt     Este guia.
+
+Para editar as mecânicas, busque “class Run” em index.html. As tabelas types,
+weapons e upgrades definem inimigos, equipamento e progressão. drawGame
+desenha a arena. Os dados de imagem e fonte ficam no fim do HTML, no bloco
+com id="files". Para alterar uma imagem, substitua o valor da chave de mesmo
+nome pelo novo arquivo em formato data URL. Os sprites têm desenhos geométricos
+de reserva em caso de falha ao carregar.
+
+Para hospedar a versão jogável em um site estático, use index.html na raiz.
+As pastas assets e originais são as cópias para edição. A versão jogável
+pode ser distribuída apenas com o HTML.

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "lia",
+    "name": "Lia",
+    "role": "Técnica de som",
+    "color": "#ffca47",
+    "hp": 100,
+    "speed": 218,
+    "damage": 100,
+    "portrait": "foto_lia",
+    "torso": "tronco_lia",
+    "arm": "braco",
+    "forearm": "antebraco",
+    "build": 1
+  },
+  {
+    "id": "raul",
+    "name": "Raul",
+    "role": "Mecânico",
+    "color": "#5df2e4",
+    "hp": 140,
+    "speed": 178,
+    "damage": 90,
+    "portrait": "foto_raul",
+    "torso": "tronco_raul",
+    "arm": "braco_raul",
+    "forearm": "antebraco_raul",
+    "build": 1.14
+  },
+  {
+    "id": "nina",
+    "name": "Nina",
+    "role": "Mensageira",
+    "color": "#ff76a4",
+    "hp": 75,
+    "speed": 265,
+    "damage": 110,
+    "portrait": "foto_nina",
+    "torso": "tronco_nina",
+    "arm": "braco_nina",
+    "forearm": "antebraco_nina",
+    "build": 0.94
+  }
+]

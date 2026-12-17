@@ -1,14 +1,30 @@
 PLATAFORMA 13
 Jogo de ação e sobrevivência em português do Brasil
-Versão 2 • Um jogador • Duas fases • HTML5, JavaScript e Canvas
+Versão 3 • Um jogador • Duas fases • HTML5, JavaScript e Canvas
 
 COMO ABRIR
 
 1. Extraia o conteúdo do ZIP para uma pasta.
 2. Abra index.html no Chrome, Edge ou Firefox atualizado.
-3. Selecione JOGAR ou pressione Enter para começar a campanha.
+3. Selecione JOGAR ou pressione Enter para abrir a seleção de personagens.
    FASE 2 · TÚNEL leva direto à segunda fase com Eco, Faísca, uma célula
    e uma melhoria à escolha. COMO JOGAR traz os controles e os inimigos.
+
+4. Clique ou toque em um retrato. Confirme com JOGAR COM e o nome escolhido.
+   No teclado, use as setas ou as teclas 1, 2 e 3 para trocar e Enter para
+   começar. Esc volta ao menu. O jogo lembra a última escolha quando possível.
+
+ESCOLHA SEU PERSONAGEM
+
+• Lia, técnica de som, tem 100 de vida, velocidade 218 e 100% de dano.
+• Raul, mecânico, tem 140 de vida, velocidade 178 e 90% de dano.
+• Nina, mensageira, tem 75 de vida, velocidade 265 e 110% de dano.
+
+A velocidade é medida em pixels da arena por segundo. O dano compara a
+potência inicial das armas com a de Lia. Cada personagem tem seu limite de
+vida, inclusive ao coletar kits ou recuperar energia no túnel. A passada
+acompanha a velocidade e o sentido do movimento. Você pode andar de costas
+enquanto mira nos infectados.
 
 O jogo roda localmente. Os gráficos, as fontes e o código estão dentro de
 index.html. A trilha e os efeitos usam Web Audio. O som começa após o primeiro
@@ -19,7 +35,7 @@ FASE 1 · RODOVIÁRIA
 
 Lia é técnica de som na rodoviária de Santa Bruma. O último ônibus de resgate
 está na plataforma 13. Sobreviva a 13 ondas, vença o Cobrador, elimine os
-infectados restantes e conduza Lia até a marca de embarque na porta do ônibus.
+infectados restantes e siga até a marca de embarque na porta do ônibus.
 
 Novos inimigos entram durante 35 segundos em cada onda. Observe os alertas
 vermelhos nas entradas. Quando o tempo acabar, elimine os que sobrarem.
@@ -28,8 +44,8 @@ até 15 pontos. A partida termina se a vida chegar a zero.
 
 FASE 2 · TÚNEL DO APAGÃO
 
-O ônibus parou no túnel. Lia mantém as melhorias, a arma especial, os abates
-e os pontos da rodoviária. Ela começa com a vida cheia e uma célula de energia.
+O ônibus parou no túnel. Você mantém o personagem, as melhorias, a arma
+especial, os abates e os pontos. Começa com vida cheia e uma célula de energia.
 O objetivo é ligar os três painéis e alcançar o portão no canto superior direito.
 
 • Escolha A, B ou C. Fique dentro do círculo por quatro segundos. Você pode
@@ -38,7 +54,7 @@ O objetivo é ligar os três painéis e alcançar o portão no canto superior di
   pegar a próxima. A coleta é automática. A seta amarela indica um painel
   próximo e a azul indica o caminho de volta à base.
 • Grades amarelas avisam que uma descarga se aproxima. As vermelhas dão
-  choque em Lia e nos infectados. Ligar um painel desliga a grade da mesma
+  choque em você e nos infectados. Ligar um painel desliga a grade da mesma
   letra, libera um pulso, recupera até 20 de vida e repõe as cargas de defesa.
 • Inimigos patrulham a área enquanto o portão está trancado. Ao ligar o
   terceiro painel, vá até a saída iluminada para vencer.
@@ -48,7 +64,7 @@ O objetivo é ligar os três painéis e alcançar o portão no canto superior di
 
 CONTROLES NO COMPUTADOR
 
-W A S D ou setas     Mover Lia
+W A S D ou setas     Mover personagem
 Mouse                Mirar
 Botão esquerdo       Segurar para disparar
 E                    Atrair a horda para o alto-falante indicado na mira
@@ -78,10 +94,10 @@ ESTRATÉGIA
 • Escolha melhorias após as ondas 1, 4, 6, 8, 10 e 12 e ao ligar os dois
   primeiros painéis do túnel. Abates rápidos multiplicam os pontos até 5 vezes.
 • O Arrastado cerca em grupo. O Disparado investe em linha reta. O Brutamontes
-  empurra Lia. Atraia a investida do Cobrador para uma pilastra com um aviso
+  empurra você. Atraia a investida do Cobrador para uma pilastra com um aviso
   e aproveite os segundos em que ele fica vulnerável.
 
-NOVAS MELHORIAS
+MELHORIAS DE COMBATE
 
 • Feixe largo aumenta a largura do raio de 8 para 38 e depois 68 pixels.
   O aumento também vale para a área de acerto.
@@ -105,10 +121,27 @@ LEIAME.txt     Este guia.
 README.md      Visão geral e link para a versão publicada.
 testes.js      Testes opcionais. Com Node.js, execute node testes.js.
 
-Os arquivos corpo.png, braco.png e antebraco.png são camadas distintas.
-O jogo usa um par de segmentos para cada braço. Os pontos de apoio são
-calculados em drawLia e joint. Eco, Grave e Faísca têm imagens separadas.
-A função weaponPose controla o recuo e a direção dos disparos.
+elenco.json    Cadastro dos personagens com os três atributos e seus sprites.
+atualizar_elenco.py   Utilitário opcional para incorporar mudanças no elenco.
+
+AMPLIAR O ELENCO
+
+1. Em elenco.json, duplique uma ficha dentro da lista. Separe as fichas com
+   vírgula. Informe um id novo em letras minúsculas, nome em name, profissão
+   em role e cor em color no formato #RRGGBB. Os números hp, speed e damage
+   controlam a vida, a velocidade e o percentual de dano das armas.
+2. Dentro de assets, inclua um retrato e sprites transparentes de tronco,
+   braço e antebraço em PNG ou WebP. Use nomes de arquivo únicos. Na ficha,
+   escreva esses nomes sem a extensão em portrait, torso, arm e forearm.
+   Use os sprites de Raul ou Nina como referência. Os braços apontam à direita.
+   O campo build ajusta a espessura dos membros. Comece com 1.
+3. Com Python 3, execute python atualizar_elenco.py na pasta extraída. O script
+   valida o cadastro e atualiza index.html. Abra o arquivo para testar.
+   Python só é usado na edição. Para jogar basta o navegador.
+
+Os três personagens compartilham o quadril, as coxas, as canelas e as botas.
+A função legPose calcula joelhos e tornozelos. drawSurvivor e joint articulam
+os braços. weaponPose controla o recuo e a direção dos disparos.
 
 Para editar as mecânicas, busque “class Run” em index.html. As tabelas types,
 weapons e upgrades definem inimigos, equipamento e progressão. drawGame

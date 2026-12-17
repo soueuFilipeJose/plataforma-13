@@ -10,8 +10,8 @@ const section=(a,b)=>{
 const source=section('const $ = id =>','function readSetting')+
   section('// Todas as distâncias','const canvas=');
 const api={};
-vm.runInNewContext(source+'\nObject.assign(globalThis,{Run,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop});',api);
-const {Run,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop}=api;
+vm.runInNewContext(source+'\nObject.assign(globalThis,{Run,survivors,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop});',api);
+const {Run,survivors,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop}=api;
 const fresh=(seed=17)=>new Run(()=>{},randomSequence(seed));
 const dt=1/60;
 const idle={x:0,y:0,shoot:false};
@@ -32,6 +32,64 @@ const pick=(g,key)=>{
   g.choose(g.choices.indexOf(key));
   assert.equal(g.mode,'playing');
 };
+// Compare os números da interface com o desempenho real de cada sobrevivente.
+assert.equal(new Set(survivors.map(h=>h.id)).size,survivors.length);
+assert.deepEqual(JSON.parse(JSON.stringify(survivors)),JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'elenco.json'),'utf8')));
+for(const h of survivors){
+  const g=new Run(()=>{},randomSequence(33),h.id);
+  const p=g.player;
+  assert.equal(p.hero.id,h.id);
+  assert.equal(p.hp,h.hp);
+  assert.equal(p.maxHp,h.hp);
+  assert.equal(p.speed,h.speed);
+  near(p.power,h.damage/100);
+  const startX=p.x;
+  tick(g,12,{...idle,x:1});
+  near(p.x-startX,h.speed*.2);
+  assert(p.gait>.9 && p.step>0);
+  const first=legPose(p,true,walkBob(p));
+  p.step=(p.step+Math.PI)%(2*Math.PI);
+  assert(distance(first.ankle,legPose(p,true,walkBob(p)).ankle)>1);
+  tick(g,15);
+  assert.equal(p.gait,0);
+  assert.equal(p.step,0);
+  // A parede à esquerda absorve o movimento. A passada deve permanecer parada.
+  p.x=bounds.left+p.r;
+  tick(g,20,{...idle,x:-1});
+  assert.equal(p.gait,0);
+  p.x=startX;
+  g.spawn('brutamontes',{x:800,y:p.y});
+  const enemy=g.enemies[0],hp=enemy.hp;
+  aim(g,880,p.y);
+  near(hp-enemy.hp,20*h.damage/100);
+  p.hp=p.maxHp-7;
+  g.packs.push({x:p.x,y:p.y,life:2});
+  tick(g);
+  assert.equal(p.hp,h.hp);
+  p.hp=h.hp-20;
+  upgrades.heal.enable(p);
+  assert.equal(p.hp,h.hp);
+  for(let i=0;i<2;i++){
+    assert(upgrades.speed.available(p));
+    upgrades.speed.enable(p);
+  }
+  assert(!upgrades.speed.available(p));
+  near(p.speed,h.speed*1.12**2);
+  g.enterTunnel(false);
+  assert.equal(g.player.hero.id,h.id);
+  assert.equal(g.player.hp,h.hp);
+  near(g.player.speed,p.speed);
+  g.resetTunnel();
+  assert.equal(g.player.hero.id,h.id);
+  assert.equal(g.player.hp,h.hp);
+  const direct=new Run(()=>{},randomSequence(60),h.id);
+  direct.enterTunnel(true);
+  near(direct.player.power,1.2*h.damage/100);
+  assert.equal(direct.player.hero.id,h.id);
+  assert.equal(direct.player.maxHp,h.hp);
+}
+console.log('OK • '+survivors.length+' personagens, atributos, caminhada, colisões, cura e retorno ao túnel');
+
 // As quatro bordas absorvem o raio, mesmo com os três níveis de ricochete.
 for(const [x,y,axis,border] of [[0,353,'x','left'],[1280,353,'x','right'],[612,0,'y','top'],[612,720,'y','bottom']]){
   const g=fresh();
@@ -145,8 +203,8 @@ console.log('OK • 2.160 direções com recuo e mira');
   assert.equal(g.mode,'lose');
 }
 console.log('OK • ativação parcial, célula, grade elétrica, derrota e reinício');
-function campaign(seed,special,direct,order){
-  const g=fresh(seed);
+function campaign(seed,special,direct,order,heroId='lia'){
+  const g=new Run(()=>{},randomSequence(seed),heroId);
   if(direct)g.enterTunnel(true);
   let stage2Time=0,seenBoss=false;
   for(let i=0;i<730*60 && !['win','lose'].includes(g.mode);i++){
@@ -199,14 +257,16 @@ function campaign(seed,special,direct,order){
     assert(inside(g.player,g.player.r-.01));
     for(const z of g.enemies)assert(inside(z,z.r-.01));
   }
-  console.log(direct?'Atalho':'Campanha',special,'•',g.mode,'• fase',g.stage,'• ondas concluídas',direct?0:g.wave,'• painéis',g.online,'• tempo no túnel',Math.round(stage2Time),'s • HP',g.player.hp,'• abates',g.kills);
+  console.log(direct?'Atalho':'Campanha',g.player.hero.name,special,'•',g.mode,'• fase',g.stage,'• ondas concluídas',direct?0:g.wave,'• painéis',g.online,'• tempo no túnel',Math.round(stage2Time),'s • HP',g.player.hp,'• abates',g.kills);
   assert.equal(g.mode,'win');
   if(!direct)assert(seenBoss && g.wave===13);
   assert.equal(g.online,3);
 }
 campaign(4,'grave',false,[0,1,2]);
 campaign(11,'faisca',false,[1,2,0]);
+campaign(11,'faisca',false,[2,1,0],'raul');
+campaign(4,'grave',false,[1,0,2],'nina');
 for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
   campaign(16+order[0],'faisca',true,order);
 }
-console.log('OK • duas campanhas, seis ordens de ativação e fuga pelo portão');
+console.log('OK • quatro campanhas, seis ordens de ativação e fuga pelo portão');

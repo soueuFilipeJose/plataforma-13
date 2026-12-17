@@ -1,4 +1,4 @@
-PLATAFORMA 13  •  VERSÃO 4
+PLATAFORMA 13  •  VERSÃO 5
 Santa Bruma, 3h17 da manhã
 
 COMO JOGAR OFFLINE
@@ -51,11 +51,28 @@ segunda onda, escolha uma técnica para o último golpe de cada sequência.
 • Aparo protege Nina por um instante quando o golpe acerta.
 • Seiva recupera vida quando o golpe elimina um inimigo.
 
+CORTE RELÂMPAGO  •  Especial da Nina
+
+Abra COMO JOGAR e selecione NINA para ver os cortes em câmera lenta.
+O botão PAUSAR permite examinar a sequência.
+
+• Pressione Espaço ou Shift para fazer um dash. Em movimento, a direção
+  vem do teclado ou controle esquerdo. Parada, Nina segue a mira.
+• Durante o avanço, Nina evita danos e corta uma vez cada infectado
+  que cruza seu caminho. Ela para ao chegar a um obstáculo ou à borda.
+• Para finalizar em X, segure o ataque enquanto avança ou ataque logo
+  ao chegar. Atinge os alvos ao redor, até mesmo os que ficaram atrás.
+• A barra rosa indica quando o especial estará pronto de novo. Aguarde
+  a recarga e pressione de novo. A sirene e o pulso têm cargas próprias.
+• No celular, toque no botão rosa do dash. Para fazer o X com um só
+  polegar, passe do botão para o controle de ataque e toque na chegada.
+
 CONTROLES
 
 WASD ou setas       Andar
 Mouse               Mirar em qualquer direção
 Botão esquerdo      Segurar para atacar
+Espaço ou Shift     Dash da Nina. Ataque durante ou logo após para o X
 E                   Ativar a sirene mais próxima da mira
 Q                   Soltar o pulso de defesa
 1 e 2               Alternar entre Eco e a arma especial de Lia ou Raul

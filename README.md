@@ -1,6 +1,6 @@
 # Plataforma 13
 
-[**Jogar no navegador**](https://soueufilipejose.github.io/plataforma-13/?v=4) · [Guia e controles](LEIAME.txt)
+[**Jogar no navegador**](https://soueufilipejose.github.io/plataforma-13/?v=5) · [Nina em câmera lenta](https://soueufilipejose.github.io/plataforma-13/?v=5#nina) · [Guia e controles](LEIAME.txt)
 
 ![Rodoviária de Santa Bruma na noite do último resgate](assets/capa.webp)
 
@@ -16,7 +16,16 @@ Use as setas ou toque no retrato e confirme com **Enter** ou **Jogar com**. Comp
 | --- | --- |
 | **Lia** · Técnica de som | Mantenha distância, alinhe os infectados e melhore o raio Eco. |
 | **Raul** · Mecânico | Desvie a horda com duas ativações extras da sirene. As cargas amarelas são exclusivas da sirene. As azuis também alimentam o pulso. |
-| **Nina** · Mensageira | Use a maior reserva de vida da equipe para lutar de perto com a katana. Mantenha o ataque pressionado para encadear cortes. |
+| **Nina** · Mensageira | Use a maior reserva de vida da equipe para lutar de perto com a katana. Mantenha o ataque pressionado para encadear três cortes e use o dash para atravessar a horda. |
+
+## Corte Relâmpago da Nina
+
+Abra **Como jogar → Nina** para ver a sequência em câmera lenta. Você pode pausar a demonstração e, no menu inicial, começar uma partida com a Nina por ali mesmo.
+
+- **Avanço e esquiva** — Pressione **Espaço** ou **Shift**. A Nina avança na direção em que se move. Quando parada, segue a mira. Ela fica imune por um instante e corta cada infectado que cruza seu caminho uma vez. Obstáculos e bordas interrompem o avanço.
+- **Corte em X** — Segure o ataque durante o dash ou clique logo ao chegar. O golpe atinge os inimigos ao redor da Nina, inclusive os que ficaram atrás dela. Se estiver correndo de uma investida, use o movimento para sair da linha de ataque.
+- **Recarga** — A barra rosa se enche sozinha, sem consumir as cargas da sirene ou do pulso. Solte e pressione de novo para o próximo avanço.
+- **Celular** — Toque no botão rosa acima do controle de ataque e direcione o avanço com o controle esquerdo. Para finalizar em X, toque no controle direito durante o avanço ou na chegada.
 
 ## As duas fases
 
@@ -40,6 +49,8 @@ As pernas dos sobreviventes acompanham o deslocamento enquanto os braços giram 
 | --- | --- |
 | Andar | WASD ou setas |
 | Mirar e atacar | Mouse e botão esquerdo |
+| Dash da Nina | Espaço ou Shift |
+| Finalizar o dash em X | Ataque durante o avanço ou logo na chegada |
 | Atrair para a sirene mais próxima da mira | E |
 | Usar pulso de defesa | Q |
 | Alternar armas com Lia e Raul | 1 e 2 |
@@ -59,4 +70,4 @@ Em **Code → Download ZIP**, baixe e extraia a pasta. Abra **index.html** no na
 - [assets](assets/) e [originais](originais/) contêm os sprites, as ilustrações e as licenças das fontes.
 - [elenco.json](elenco.json) guarda o cadastro dos personagens. Após editar, execute `python atualizar_elenco.py` para incorporar os dados e as imagens no HTML.
 - [windows](windows/) contém o inicializador e o gerador do executável. No Linux com GCC x86 e GNU binutils com i386pe, use `python3 windows/gerar.py index.html Plataforma-13.exe`.
-- [testes.js](testes.js) simula as campanhas, o equipamento, as sirenes e as seis ordens de ativação dos painéis. Execute `node testes.js` na pasta do projeto.
+- [testes.js](testes.js) verifica 1.440 trajetórias de dash nas duas fases, a esquiva, o corte em X, o equipamento e a sirene. Simula sete campanhas e as seis ordens de ativação dos painéis. Execute `node testes.js` na pasta do projeto.

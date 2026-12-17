@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050d17">
-<title>Plataforma 13 · Santa Bruma · v4</title>
+<title>Plataforma 13 · Santa Bruma · v5</title>
 <style>
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 :root{
@@ -113,7 +113,7 @@ input[type=checkbox]{width:25px}
 #touch button:disabled{opacity:.35}
 #touchE{bottom:calc(5% + var(--key) + 14px)}
 #touchQ{bottom:5%}
-#touchW{bottom:calc(5% + var(--stick) + 12px);right:calc(5% + .3*var(--stick))!important}
+#touchW,#touchDash{bottom:calc(5% + var(--stick) + 12px);right:calc(5% + .3*var(--stick))!important}
 @media(min-aspect-ratio:4/3) and (max-aspect-ratio:8/5){
   #home{--size:40vw;--center:23%}
   #cover{background-image:linear-gradient(90deg,#020811e6,#0310207c 29%,transparent 56%),var(--poster)}
@@ -133,7 +133,7 @@ input[type=checkbox]{width:25px}
   #game.touchMode #stage{top:41%}
   #touch{--stick:min(30vw,17vh);--key:clamp(40px,12vw,60px)}
   #touch button{right:calc(50% - var(--key)*.5)}
-  #touchW{bottom:calc(5% + 2*var(--key) + 26px);right:calc(50% - var(--key)*.5)!important}
+  #touchW,#touchDash{bottom:calc(5% + 2*var(--key) + 26px);right:calc(50% - var(--key)*.5)!important}
 }
 @media(max-aspect-ratio:3/4){
   #cover{background-position:74% center}
@@ -354,6 +354,34 @@ input[type=checkbox]{width:25px}
  .cards .card:not(:has(.cardGun)){padding-top:clamp(12px,3vh,28px)}
 }
 
+#touch #touchDash{color:#ff95c8;border:2px solid #ff579e;background:#410e32dd;box-shadow:0 0 13px #ed237570}
+#touch #touchDash:disabled{opacity:.55;box-shadow:none;border-color:#9b748f;color:#c2a0b6;background:#260e24c9}
+#touch #touchDash:not(:disabled):active{background:#ff498c;color:white}
+
+#panel.ninaGuide{width:min(735px,94vw)}
+.ninaGuide .help{grid-template-columns:minmax(0,1fr)}
+.ninaGuide .tab[aria-selected=true]{color:#ff9fcc;background:#ff79ab}
+.ninaDemo{border:1px solid #405878;background:#06131f}
+.ninaDemo canvas{display:block;width:100%;height:auto}
+.ninaTools{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
+.ninaTools strong{font:clamp(17px,3.5vw,24px) Barlow,Impact,sans-serif;color:#ff9fcc;letter-spacing:.025em;text-transform:uppercase}
+.ninaTools .tab{flex:none;font-size:15px;padding:7px 11px;gap:8px}
+@media(max-width:530px){
+ .tabs{gap:4px}
+ .tabs .tab{font-size:clamp(12px,3.4vw,17px);letter-spacing:0;padding:8px 4px}
+ .ninaTools{padding:6px}
+ .ninaTools .tab{font-size:13px}
+}
+@media(max-height:550px) and (min-aspect-ratio:4/3){
+ #panel.ninaGuide{width:min(765px,96vw);padding:12px 16px;gap:8px}
+ .ninaGuide .help{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:1fr auto;gap:8px 14px;align-items:center}
+ .ninaDemo{grid-row:1/3}
+ .ninaTools{padding:4px 8px}
+ .ninaTools strong{font-size:17px}
+ .ninaTools .tab{font-size:13px}
+ #panel.ninaGuide p{line-height:1.35;font-size:15px}
+}
+
 </style>
 </head>
 <body>
@@ -388,6 +416,7 @@ input[type=checkbox]{width:25px}
     <div class="joy" id="aimJoy" aria-label="Disparar"><i></i></div>
     <button id="touchE" data-icon="horn" aria-label="Sirene"></button>
     <button id="touchQ" data-icon="pulse" aria-label="Pulso"></button>
+    <button id="touchDash" data-icon="dash" aria-label="Dash da Nina" hidden></button>
     <button id="touchW" data-icon="swap" aria-label="Alternar arma"></button>
   </div>
   <div id="notice" role="status"></div>
@@ -424,6 +453,7 @@ const preferences = {
 };
 let best = Number(readSetting('best', 0)) || 0;
 const symbols = {
+  dash:['0001100110000','0000110011000','1100011001100','0000001100110','1111000110011','0000001100110','1100011001100','0000110011000','0001100110000'],
   fan:['00000000111','00000111100','00011100000','01100000000','00000000000','11111111111','00000000000','01100000000','00011100000','00000111100','00000000111'],
   quake:['00000100000','00100100100','00010101000','00001110000','10011111001','01111011110','00011111000','00001110000','00100100100','01000100010','00000100000'],
   blade:['00000000011','00000000111','00000001110','00000011100','00000111000','00001110000','01011100000','00111000000','00111000000','01100100000','11000000000'],
@@ -578,6 +608,8 @@ const audio = {
     switch(effect){
       case 'click': tone(510,880,.09,.14,'triangle'); break;
       case 'eco': tone(650,96,.15,.095,'triangle'); tone(286,65,.092,.08); break;
+      case 'dash': tone(165,940,.13,.095,'triangle');tone(540,90,.18,.075,'sawtooth');tone(1370,2010,.17,.041,'sine',.035);break;
+      case 'cross': tone(2400,220,.1,.083,'triangle');tone(1650,144,.13,.065,'sawtooth',.09);tone(150,60,.21,.17,'triangle',.08);tone(2100,1900,.28,.05,'sine',.12);break;
       case 'katana': tone(1890,310,.1,.055,'triangle');tone(520,110,.14,.082,'sawtooth');tone(1670,1590,.23,.035,'sine',.04);break;
       case 'leque': tone(840,84,.115,.125,'sawtooth');tone(473,56,.17,.13,'triangle',.02);break;
       case 'sismo': tone(240,52,.2,.21,'square');tone(520,180,.22,.15,'triangle');break;
@@ -706,17 +738,42 @@ function bladeArc(p){
   if(p.combo===3 && p.technique==='finisher')return Math.PI;
   return (p.combo===3?1.55:1.02)+p.sweep*.18;
 }
-function bladePose(p){
-  // O sentido do corte alterna a cada ataque, com retorno para a guarda.
-  const active=p.swing>0 && p.swingDuration>0;
-  const f=active?1-p.swing/p.swingDuration:1;
-  const swing=p.slashDir*bladeArc(p)*(Math.sin(Math.min(1,f/.72)*Math.PI-Math.PI/2));
-  const tilt=active?swing*(1-clamp((f-.72)/.28,0,1)):0;
-  const guard=-p.face*.38;
-  const ease=active?clamp((f-.72)/.28,0,1):1;
-  const facing=active?p.cutAngle:p.angle;
-  const diff=p.angle-facing;
-  const angle=facing+tilt+ease*(Math.atan2(Math.sin(diff),Math.cos(diff))+guard);
+const blink={range:208,width:23,duration:10/60,cooldown:2.4,window:.24,crossTime:.31};
+const freshDash=()=>({dash:null,dashCD:0,dashAngle:0,cross:0,landing:0});
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const blendAngle=(a,b,w)=>a+w*Math.atan2(Math.sin(b-a),Math.cos(b-a));
+// A lâmina e o rastro usam a mesma curva de preparação, corte e retorno.
+function slashPhase(f,combo){
+  const start=combo===2?.055:.10;
+  return smooth((f-start)/(combo===3?.52:.36));
+}
+function ninjaMotion(p){
+  const f=p.swing?1-p.swing/p.swingDuration:1;
+  const progress=slashPhase(f,p.combo);
+  const snap=p.swing?Math.sin(Math.PI*progress):0;
+  const settle=p.landing/blink.window, finish=p.cross?1-p.cross/blink.crossTime:0;
+  const release=p.swing?smooth((f-.67)/.33):1;
+  const moving=p.gait*(p.swing?release:1);
+  const lean=p.dash?.88:p.cross?.64-.48*smooth(finish):.14+moving*(.38*p.walkX*p.face+.09*Math.abs(p.walkY))+
+    .39*settle+snap*(p.combo===3?.44:.27)-.13*(1-progress)*(1-release);
+  const crouch=p.dash?9:p.cross?8-6*finish:2+moving*3.1+5*settle+
+    (p.combo===2?4*(1-progress):3*snap)*(1-release);
+  return {f,progress,snap,settle,finish,release,moving,lean,crouch};
+}
+function bladePose(p,m=ninjaMotion(p)){
+  // Ao correr, Nina leva a espada para trás. A direção da mira vale
+  // para o golpe seguinte, em qualquer ângulo.
+  let angle=blendAngle(p.angle-p.face*.5,p.face===1?-2.96:-.18,p.showcase?0:smooth((m.moving-.16)/.76));
+  if(p.dash)angle=p.dash.angle+p.face*.12;
+  else if(p.cross){
+    const t=m.finish;
+    const strike=t<.41?-.96+1.88*smooth(t/.34):1.03-2.2*smooth((t-.41)/.31);
+    angle=blendAngle(p.dashAngle+p.face*strike,angle,smooth((t-.74)/.26));
+  }else if(p.swing){
+    const half=bladeArc(p);
+    const sweep=(2*m.progress-1)*half-.18*(1-smooth(m.f/.13))+.14*smooth((m.f-.5)/.17);
+    angle=blendAngle(p.cutAngle+p.slashDir*sweep,angle,m.release);
+  }else if(p.landing)angle=blendAngle(angle,p.dashAngle+p.face*.16,m.settle);
   return {x:p.x,y:p.y,angle,length:bladeSpan(p)};
 }
 // A ficha de cada personagem vem de elenco.json. O jogo continua autônomo.
@@ -765,7 +822,7 @@ const survivors=/* ELENCO */[
   "arm": "braco_nina",
   "forearm": "antebraco_nina",
   "build": 0.94,
-  "trait": "Katana · Corpo a corpo",
+  "trait": "Katana · Dash",
   "primary": "katana"
  }
 ]/* FIM DO ELENCO */;
@@ -776,7 +833,7 @@ function makePlayer(heroId){
     rate:1,power:hero.damage/100,maxCharges:2,sirens:hero.hornBonus||0,range:168,lureTime:4,angle:0,face:1,
     step:0,gait:0,walkX:1,walkY:0,invulnerable:0,fire:weaponTimers(),flash:0,
     weapon:hero.primary||'eco',primary:hero.primary||'eco',special:null,charges:2,
-    swing:0,swingDuration:0,combo:0,comboTime:0,slashDir:1,edge:0,sweep:0,guard:0,technique:null,width:0,bounces:0,pierce:0,drain:0,shock:false};
+    clock:0,...freshDash(),swing:0,swingDuration:0,combo:0,comboTime:0,slashDir:1,edge:0,sweep:0,guard:0,technique:null,width:0,bounces:0,pierce:0,drain:0,shock:false};
 }
 function recover(p,amount){
   const before=p.hp;
@@ -810,18 +867,28 @@ function legPose(p,near,bob){
   const air=clamp((phase-contact)/(1-contact),0,1);
   const swing=Math.sin(air*Math.PI),range=strideLength*contact*.5;
   const advance=phase<contact?range-phase*strideLength:-range*Math.cos(air*Math.PI);
-  const lift=8.3*swing*swing;
+  const lift=(isBlade(p)?12.6:8.3)*swing*swing;
   const vx=p.walkX*p.face,vy=p.walkY,g=p.gait;
   const hip={x:sign*3.4,y:4.2};
   const stepX=sign*(3.8+3*Math.abs(vy))+advance*vx;
   const stepY=26.6+sign*.65+advance*vy*.29-lift;
   const ankle={x:sign*12*(1-g)+g*stepX,y:26.6*(1-g)+g*stepY-bob};
+  if(isBlade(p)){
+    if(p.dash){
+      const t=p.dash.travel/blink.range;
+      ankle.x=near?10+7*t:-28+5*t;
+      ankle.y=near?10+7*t:3+6*t;
+    }else{
+      const lunge=p.cross?.94:p.swing?Math.sin(Math.PI*slashPhase(1-p.swing/p.swingDuration,p.combo)):0;
+      ankle.x+=sign*(3.6*(1-g)+5*lunge+6*p.landing/blink.window);
+    }
+  }
   // Joelho à frente do tornozelo. A dobra acompanha a distância entre quadril e pé.
   const dx=ankle.x-hip.x,dy=ankle.y-hip.y;
   const span=Math.hypot(dx,dy)||1;
   const bend=Math.sqrt(Math.max(1.4,13.55**2-span*span/4));
   const knee={x:hip.x+dx*.5+dy/span*bend,y:hip.y+dy*.5-dx/span*bend};
-  const toe=g*swing*(.20+.55*Math.cos(Math.PI*air)*vx);
+  const toe=p.dash?(near?.32:1.05):g*swing*(.20+.55*Math.cos(Math.PI*air)*vx);
   return {hip,knee,ankle,toe};
 }
 
@@ -854,11 +921,14 @@ const byDistance = point => (a,b)=>distance(point,a)-distance(point,b);
 const nearestSpeaker = point => speakers.slice().sort(byDistance(point))[0];
 
 // Interseção de um raio com os retângulos dos obstáculos, expandindo-os pelo raio do personagem.
-function wallDistance(origin,dx,dy,maxDistance,radius=0,contact=null){
+function wallDistance(origin,dx,dy,maxDistance,radius=0,contact=null,allowTangent=false){
   let first = maxDistance;
   for(const box of furniture){
     const x0=box.x-radius, x1=box.x+box.w+radius;
     const y0=box.y-radius, y1=box.y+box.h+radius;
+    // Para deslocamentos, tocar a parede pela lateral ou se afastar é válido.
+    if(allowTangent && ((!dx && (origin.x<=x0 || origin.x>=x1)) ||
+                       (!dy && (origin.y<=y0 || origin.y>=y1))))continue;
     if(!dx && (origin.x<x0 || origin.x>x1))continue;
     if(!dy && (origin.y<y0 || origin.y>y1))continue;
     const nearX = dx ? ((dx>0?x0:x1)-origin.x)/dx : -Infinity;
@@ -866,6 +936,7 @@ function wallDistance(origin,dx,dy,maxDistance,radius=0,contact=null){
     const nearY = dy ? ((dy>0?y0:y1)-origin.y)/dy : -Infinity;
     const farY = dy ? ((dy>0?y1:y0)-origin.y)/dy : Infinity;
     const enter = Math.max(nearX,nearY,0);
+    if(allowTangent && enter>=Math.min(farX,farY))continue;
     if(enter<first && enter<=Math.min(farX,farY)){
       first=enter;
       if(contact){
@@ -1010,6 +1081,7 @@ class Run {
     this.boss=null;
     this.signalTime=0;
     recharge(this.player);
+    Object.assign(this.player,freshDash());
     this.player.invulnerable=0;
     this.player.combo=this.player.comboTime=this.player.swing=0;
     this.player.fire=weaponTimers();
@@ -1023,7 +1095,8 @@ class Run {
     this.signal('audio','wave');
     this.signal('mode',this.mode);
     const intros={1:'Sobreviva até o último ônibus',2:'Disparados à vista',3:'Prepare-se para a horda',4:'Chegaram os brutamontes',5:'O Cobrador chegou'};
-    this.banner('ONDA '+number(this.wave),intros[this.wave]||'Prepare-se',2.1);
+    const hint=isBlade(this.player) && this.wave===1?'Dash + ataque faz um corte em X':intros[this.wave];
+    this.banner('ONDA '+number(this.wave),hint||'Prepare-se',2.1);
   }
   banner(title,message,duration=1.6){
     this.message={title,message,life:duration};
@@ -1073,7 +1146,7 @@ class Run {
       p.power*=1.2;
     }
     this.direct=direct;
-    this.checkpoint={player:{...p,fire:weaponTimers()},
+    this.checkpoint={player:{...p,...freshDash(),fire:weaponTimers()},
       score:this.score,kills:this.kills,elapsed:this.elapsed};
     this.resetTunnel();
   }
@@ -1143,6 +1216,7 @@ class Run {
     this.connected=null;
     s.active=true;
     s.charge=panelTime;
+    p.dash=null;p.landing=0;
     this.online++;
     this.score+=1200;
     recover(p,20);
@@ -1302,6 +1376,74 @@ class Run {
     this.signal('audio','kill');
     if(this.kills%11===0)this.packs.push({x:z.x,y:z.y,life:13});
   }
+  // Um toque por avanço. A direção é travada no início, mesmo se o mouse
+  // cruzar o centro da personagem. A colisão é contínua até o primeiro obstáculo.
+  startDash(p,input){
+    if(p.dash || p.dashCD>0 || !isBlade(p))return;
+    const aim=distance(p,this.aim)>1?direction(p,this.aim):p.angle;
+    const angle=Math.hypot(input.x,input.y)>.2?Math.atan2(input.y,input.x):aim;
+    const dx=Math.abs(Math.cos(angle))<1e-8?0:Math.cos(angle);
+    const dy=Math.abs(Math.sin(angle))<1e-8?0:Math.sin(angle),r=p.r;
+    const limit=(v,a,lo,hi)=>Math.abs(v)<1e-8?Infinity:((v>0?hi-r:lo+r)-a)/v;
+    const max=Math.min(blink.range,limit(dx,p.x,bounds.left,bounds.right),limit(dy,p.y,bounds.top,bounds.bottom));
+    const length=Math.min(max,wallDistance(p,dx,dy,max+.02,r,null,true)-.01);
+    if(length<4)return;
+    p.dash={x:p.x,y:p.y,dx,dy,angle,length,travel:0,hits:new Set(),attack:!!input.shoot,nextGhost:0};
+    p.dashCD=blink.cooldown;
+    p.angle=p.dashAngle=angle;
+    p.swing=p.cross=p.landing=0;
+    if(Math.abs(dx)>.02)p.face=dx<0?-1:1;
+    p.invulnerable=Math.max(p.invulnerable,blink.duration+.18);
+    this.effects=this.effects.filter(e=>e.kind!=='cut' && e.kind!=='cross');
+    this.effect('scatterSilk',p,.39,{angle});
+    this.signal('audio','dash');
+  }
+  dashStep(p,dt,input){
+    const d=p.dash;
+    if(input.shoot)d.attack=true;
+    if(d.travel>=d.nextGhost){
+      d.nextGhost=d.travel+32;
+      // Congelar a pose, sem reter alvos nem referenciar o estado futuro.
+      const pose={...p,dash:{angle:d.angle,travel:d.travel,dx:d.dx,dy:d.dy}};
+      this.effect('echoNina',p,.17,{pose});
+    }
+    const from=d.travel;
+    d.travel=Math.min(d.length,d.travel+dt*blink.range/blink.duration);
+    p.x=d.x+d.travel*d.dx;p.y=d.y+d.travel*d.dy;
+    // Para cada alvo, testar o ponto mais próximo da trajetória neste quadro.
+    // Um inimigo só recebe um impacto de passagem, mesmo em vários quadros.
+    for(const z of this.enemies){
+      if(z.hp<=0 || d.hits.has(z))continue;
+      const t=clamp((z.x-d.x)*d.dx+(z.y-d.y)*d.dy,from,d.travel);
+      const strike={x:d.x+t*d.dx,y:d.y+t*d.dy};
+      if(distance(strike,z)>z.r+blink.width || !clearLine(strike,z))continue;
+      d.hits.add(z);
+      this.hit(z,weapons.katana.damage*p.power);
+      this.effect('steelHit',z,.21,{angle:d.angle-.64*p.face});
+    }
+    if(d.travel+1e-5<d.length)return;
+    p.dash=null;
+    p.landing=blink.window;
+    p.gait=0;p.step=0;
+    this.effect('wake',d,.17,{angle:d.angle,length:d.travel});
+    this.effect('scatterSilk',p,.38,{angle:d.angle+Math.PI});
+    if(d.attack && this.mode==='playing')this.crossCut(p);
+  }
+  crossCut(p){
+    // O remate é independente da sequência normal e não gasta uma técnica.
+    p.landing=0;
+    p.cross=blink.crossTime;
+    p.fire.katana=blink.crossTime;
+    const radius=bladeSpan(p);
+    for(const z of this.enemies){
+      if(z.hp<=0 || distance(p,z)>radius+z.r || !clearLine(p,z))continue;
+      this.hit(z,weapons.katana.damage*1.35*p.power);
+      if(z.type!=='cobrador')z.stun=Math.max(z.stun,.28);
+    }
+    this.shake=Math.max(3,this.shake);
+    this.signal('audio','cross');
+    this.effect('cross',p,blink.crossTime,{angle:p.dashAngle,radius});
+  }
   slash(p,damage){
     p.combo=p.comboTime>0?p.combo%3+1:1;
     p.comboTime=.74;
@@ -1310,7 +1452,7 @@ class Run {
     p.cutAngle=p.angle;
     const half=bladeArc(p),radius=bladeSpan(p);
     const final=p.combo===3;
-    this.effect('cut',p,p.swingDuration,{angle:p.cutAngle,radius,half,dir:p.slashDir,
+    this.effect('cut',p,p.swingDuration,{angle:p.cutAngle,radius,half,dir:p.slashDir,combo:p.combo,
       color:final?'#ffe2a8':weapons.katana.color,owner:p});
     for(const z of this.enemies){
       if(z.hp<=0 || distance(p,z)>radius+z.r || !clearLine(p,z))continue;
@@ -1318,6 +1460,7 @@ class Run {
       const margin=Math.asin(Math.min(1,z.r/Math.max(d,1)));
       if(Math.cos(direction(p,z)-p.cutAngle)<Math.cos(Math.min(Math.PI,half+margin)))continue;
       this.hit(z,damage*(final?1.65:1));
+      this.effect('steelHit',z,.16,{angle:p.cutAngle+.74*p.slashDir});
       if(final){
         if(p.technique==='parry')p.invulnerable=Math.max(p.invulnerable,.55);
         if(p.technique==='harvest' && z.hp<=0 && recover(p,5)>0)this.effect('text',p,.6,{color:'#6effad',text:'SEIVA'});
@@ -1380,7 +1523,7 @@ class Run {
   }
   shoot(){
     const p=this.player, key=p.weapon, weapon=weapons[key];
-    if(p.fire[key]>0)return;
+    if(p.dash || p.cross || p.fire[key]>0)return;
     p.fire[key]=weapon.cooldown/p.rate;
     p.flash=.1;
     this.signal('audio',key);
@@ -1557,19 +1700,29 @@ class Run {
       }
     }
     this.packs=this.packs.filter(item=>item.life>0);
-    const stride=p.speed*dt/Math.max(1,Math.hypot(input.x,input.y));
-    const previousX=p.x,previousY=p.y;
-    if(input.x || input.y)move(p,input.x*stride,input.y*stride);
-    advanceWalk(p,p.x-previousX,p.y-previousY,dt);
-    p.angle=direction(p,this.aim);
-    p.aimDist=distance(p,this.aim);
-    if(p.swing<=dt && Math.abs(Math.cos(p.angle))>.025)p.face=Math.cos(p.angle)<0?-1:1;
-    p.invulnerable-=dt;
+    p.clock+=dt;
+    p.invulnerable=Math.max(0,p.invulnerable-dt);
     p.flash-=dt;
     for(const key of Object.keys(p.fire))p.fire[key]=Math.max(0,p.fire[key]-dt);
     p.swing=Math.max(0,p.swing-dt);
     p.comboTime=Math.max(0,p.comboTime-dt);
     if(!p.comboTime)p.combo=0;
+    p.cross=Math.max(0,p.cross-dt);
+    p.landing=Math.max(0,p.landing-dt);
+    p.dashCD=Math.max(0,p.dashCD-dt);
+    if(p.dashCD<1e-6)p.dashCD=0;
+    if(input.dash)this.startDash(p,input);
+    if(p.dash)this.dashStep(p,dt,input);
+    else{
+      const stride=p.speed*dt/Math.max(1,Math.hypot(input.x,input.y));
+      const previousX=p.x,previousY=p.y;
+      if(input.x || input.y)move(p,input.x*stride,input.y*stride);
+      advanceWalk(p,p.x-previousX,p.y-previousY,dt);
+      p.angle=direction(p,this.aim);
+      if(!p.swing && !p.cross && Math.abs(Math.cos(p.angle))>.025)p.face=Math.cos(p.angle)<0?-1:1;
+      if(p.landing && input.shoot && this.mode==='playing')this.crossCut(p);
+    }
+    p.aimDist=distance(p,this.aim);
     if(this.mode==='exit'){
       if(distance(p,wayOut)<46){
         this.end(true);
@@ -2065,23 +2218,101 @@ function drawLegs(g,p,bob){
   leg(true);
 }
 
+// Pose local da Nina. A origem continua no quadril. Ombros, mãos, lâmina
+// e as duas pontas da faixa acompanham a rotação do tronco.
+function ninjaScarf(g,p,m,neck){
+  const t=p.clock*9+p.step*.28;
+  const speed=p.dash?1:.42*m.moving+.31*m.snap+.39*m.settle;
+  const length=29+speed*42;
+  const lift=-p.walkY*m.moving*24-(p.dash?p.dash.dy*35:0);
+  for(let tail=1;tail>=0;tail--){
+    let prev=neck;
+    for(let j=1;j<=15;j++){
+      const u=j/15;
+      const x=neck.x-u*length*(tail?.81:1);
+      const y=neck.y+u*(lift+(tail?14:5)-speed*14)+Math.sin(6*u-t+tail*1.35)*(2+4*u);
+      const width=(tail?3.6:5.6)*(1-u**3)+.6;
+      line(g,prev.x,prev.y,x,y,tail?'#811541':'#d81157',width+1.2);
+      line(g,prev.x,prev.y-width*.24,x,y-width*.26,tail?'#fd2a73':'#ff779d',width*.56);
+      prev={x,y};
+    }
+  }
+}
+function drawNinja(g,p,bob){
+  const m=ninjaMotion(p),hero=p.hero,torso=images[hero.torso],sword=images.katana;
+  const pose=bladePose(p,m),c=Math.cos(pose.angle)*p.face,s=Math.sin(pose.angle);
+  const co=Math.cos(m.lean),si=Math.sin(m.lean);
+  const body=(x,y)=>({x:x*co-y*si,y:y*co+x*si});
+  const back=!p.showcase && m.moving>.52 && !p.dash && !p.cross;
+  const high=p.combo===2 && p.swing?1-m.progress:0;
+  const reach=p.dash?17:13+3*m.snap;
+  // A guarda alta fica à frente da testa mesmo nos cortes verticais.
+  const offset=smooth((-s-.64)/.32);
+  const grip={x:2+si*7+c*reach-3*high+offset*(10+10*si),y:-8+s*reach+4*high};
+  const hilt=offset=>({x:grip.x+c*offset,y:grip.y+s*offset});
+  const shoulder=body(-4,-12),far=body(4,-12);
+  const free=back?{x:19+Math.sin(p.step)*4,y:-16+Math.cos(p.step)*3}:
+    p.dash?{x:-13,y:-3}:hilt(8);
+  function arm(root,hand,bend,w){
+    const elbow=joint(root,hand,bend);
+    limb(g,hero.arm,root,elbow,w,true);
+    limb(g,hero.forearm,elbow,hand,w*.88);
+  }
+  function steel(){
+    const width=pose.length-7,height=sword?width*sword.height/sword.width:8;
+    const base=hilt(-5);
+    g.save();g.translate(base.x,base.y);g.rotate(Math.atan2(s,c));
+    if(sword)g.drawImage(sword,0,-height*.52,width,height);
+    else{
+      box(g,0,-2,18,4,'#ff4590');box(g,16,-6,3,12,amber);
+      box(g,19,-2,width-20,4,'#f4e2ff');box(g,19,-2,width-20,1,'#fc4192');
+    }
+    if(p.dash||p.swing||p.cross){
+      line(g,width*.28,-.8,width-1,-2,'#ff61be99',5);
+      line(g,width*.28,-.8,width-1,-2,'#fff6fa',1.6);
+      glint(g,width-1,-2,3+5*m.snap+(p.dash?4:0),'#ffb0d7');
+    }
+    g.restore();
+  }
+  g.save();
+  g.translate(0,m.crouch);
+  const neck=body(-5,-17);
+  ninjaScarf(g,p,m,neck);
+  drawLegs(g,p,bob+m.crouch);
+  if(back||p.dash)arm(far,free,1,9.2);
+  g.save();g.rotate(m.lean);
+  if(torso){
+    const height=51.3,width=height*torso.width/torso.height;
+    g.drawImage(torso,-width/2,9-height,width,height);
+  }else{
+    box(g,-10,-17,20,26,hero.color);box(g,-8,-31,17,16,'#bc7859');
+    box(g,-8,-32,17,6,'#ede1e7');box(g,5,-24,4,3,white);
+  }
+  g.restore();
+  if(!back && !p.dash)arm(far,free,-.7,9.2);
+  steel();
+  arm(shoulder,grip,c<-.38?-.84:1,10);
+  g.restore();
+}
+
 function drawSurvivor(g,p,bob){
+  if(isBlade(p)){drawNinja(g,p,bob);return}
   const hero=p.hero,scale=hero.build||1;
   const torso=images[hero.torso];
   drawLegs(g,p,bob);
   const pose=weaponPose(p),c=Math.cos(pose.angle)*p.face,s=Math.sin(pose.angle);
   const length=pose.length,gun=images[p.weapon];
-  const blade=isBlade(p),gw=blade?length-6:weapons[p.weapon].size;
+  const gw=weapons[p.weapon].size;
   const gh=gun?gw*gun.height/gun.width:18;
   const local=(forward,down)=>({x:(pose.x-p.x)*p.face+c*forward-s*down,y:-bob+s*forward+c*down});
-  const grip=blade?local(11,0):local(length-gw*(p.weapon==='grave'?.70:.74),gh*.33);
-  const handle=blade?local(20,0):local(length-gw*.62,-gh*.30);
+  const grip=local(length-gw*(p.weapon==='grave'?.70:.74),gh*.33);
+  const handle=local(length-gw*.62,-gh*.30);
   function arm(shoulder,hand,bend,thick){
     const elbow=joint(shoulder,hand,bend);
     limb(g,hero.arm,shoulder,elbow,thick*scale,true);
     limb(g,hero.forearm,elbow,hand,thick*.84*scale);
   }
-  if(!blade)arm({x:4*scale,y:-11},handle,-.77,9.5);
+  arm({x:4*scale,y:-11},handle,-.77,9.5);
   if(torso){
     const height=52+12*(scale-1);
     const width=height*torso.width/torso.height;
@@ -2091,14 +2322,11 @@ function drawSurvivor(g,p,bob){
     box(g,-8,-32,17,6,'#2e1e21');box(g,5,-24,4,3,white);
   }
   g.save();
-  if(blade)arm({x:4*scale,y:-11},handle,-.77,9.5);
   const base=local(length-gw,0);
   g.translate(base.x,base.y);
   g.rotate(Math.atan2(s,c));
   if(gun)g.drawImage(gun,0,-gh*.47,gw,gh);
-  else if(blade){
-    box(g,0,-2,18,4,'#ff4590');box(g,16,-6,3,12,amber);box(g,19,-2,gw-20,4,'#f4e2ff');box(g,19,-2,gw-20,1,'#fc4192');
-  }else{
+  else{
     box(g,0,-6,gw,12,'#192436');box(g,gw-6,-8,6,16,weapons[p.weapon].color);
     box(g,6,5,5,7,ink);
   }
@@ -2234,8 +2462,7 @@ function drawInfected(g,z,source,w,h){
   g.restore();
 }
 
-function drawActor(unit,player,run){
-  const g=ctx;
+function drawActor(unit,player,run,g=ctx){
   const spec=player?null:types[unit.type];
   const h=player?76:spec.height*1.09,texture=player?null:images[unit.type];
   const w=texture?h*texture.width/texture.height:h*.8;
@@ -2258,7 +2485,7 @@ function drawActor(unit,player,run){
   g.save();
   g.translate(player?x:Math.round(x),player?y+bob:Math.round(y+bob));
   g.scale(unit.face,1);
-  if(player && unit.invulnerable>0 && Math.sin(run.elapsed*34)>.3)g.globalAlpha=.6;
+  if(player && !unit.dash && !unit.cross && !unit.landing && unit.invulnerable>0 && Math.sin(run.elapsed*34)>.3)g.globalAlpha=.6;
   if(player)drawSurvivor(g,unit,bob);
   else if(texture){
     drawInfected(g,unit,texture,w,h);
@@ -2279,10 +2506,14 @@ function drawActor(unit,player,run){
   }
   if(unit.stun>0)label(g,'• • •',x,y-h*.79,22,amber);
   if(player && isBlade(unit)){
+    if(unit.dash || unit.cross || unit.swing)return;
     g.save();g.translate(x,y);g.rotate(unit.angle);
     const half=bladeArc({...unit,combo:unit.combo===2?3:1});
     g.beginPath();g.arc(0,0,bladeSpan(unit),-half,half);
-    g.strokeStyle='#ff9dc17a';g.lineWidth=1.7;g.stroke();
+    g.strokeStyle='#ff9dc175';g.lineWidth=1.7;g.stroke();
+    const r=bladeSpan(unit);
+    line(g,r-3,-5,r+4,0,'#ffb5d9',2);
+    line(g,r-3,5,r+4,0,'#ffb5d9',2);
     g.restore();
   }else if(player){
     const pose=weaponPose(unit);
@@ -2296,23 +2527,120 @@ function drawActor(unit,player,run){
     g.restore();
   }
 }
-function drawEffect(e){
-  const g=ctx, f=1-e.life/e.duration;
+function glint(g,x,y,size,color){
+  g.save();g.translate(x,y);g.rotate(.22);
+  for(let i=0;i<2;i++){
+    g.rotate(Math.PI*.5);
+    g.beginPath();g.moveTo(-size,0);g.lineTo(0,-size*.23);g.lineTo(size,0);g.lineTo(0,size*.23);
+    g.fillStyle=i?white:color;g.fill();
+  }
+  g.restore();
+}
+// Traço afilado em camadas para os rastros de velocidade.
+function streak(g,x,y,len,w,tint){
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+len*.69,y-w);g.lineTo(x+len,y);
+  g.lineTo(x+len*.6,y+w*.42);g.closePath();g.fillStyle=tint;g.fill();
+}
+function drawWake(g,x,y,angle,len,f){
+  g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=1-f;
+  streak(g,-11,0,len+19,17,'#fe185737');
+  streak(g,-9,0,len+16,7.8,'#ed126fdf');
+  streak(g,0,-1,len+4,3,'#fff0fc');
+  for(let i=0;i<6;i++){
+    const offset=i%2?-1:1;
+    const a=.1+.091*i;
+    streak(g,len*a,offset*(6+i*2.4)*(1+f*.6),len*(1-a)*.81,1.5,i%3?'#ff62af':'#ffe9ff');
+  }
+  g.restore();
+}
+function drawEcho(g,e){
+  const p=e.pose;
+  g.save();g.translate(p.x,p.y);g.scale(p.face,1);
+  g.globalAlpha=.39*(e.life/e.duration)**1.4;
+  g.globalCompositeOperation='lighter';
+  drawNinja(g,p,walkBob(p));g.restore();
+}
+// Os arcos seguem a ponta da espada e se estreitam ao desaparecer.
+function bladeTrail(g,e,f){
+  const end=slashPhase(f,e.combo);
+  if(!end)return;
+  const tail=Math.min(end,smooth((f-.26)/.72));
+  if(tail>=end)return;
+  const radius=e.radius;
+  const spin=e.combo===3,arc=e.half*2;
+  g.translate(e.owner.x,e.owner.y);g.rotate(e.angle);g.scale(1,e.dir);g.rotate(-e.half);
+  function ribbon(r,w,lag,endLag,color){
+    const a=arc*Math.max(0,tail-lag),b=arc*Math.max(0,end-endLag);
+    if(a>=b)return;
+    g.beginPath();g.arc(0,0,r,a,b);
+    for(let i=28;i>=0;i--){
+      const u=i/28,t=a+(b-a)*u;
+      const inner=r-w*Math.sin(Math.PI*u)**.65*(.38+.8*u)*(1-.45*f);
+      g.lineTo(Math.cos(t)*inner,Math.sin(t)*inner);
+    }
+    g.closePath();g.fillStyle=color;g.fill();
+  }
+  ribbon(radius+3,radius*.51,0,0,'#ff246638');
+  ribbon(radius,radius*.29,0,0,spin?'#ff8135e8':'#fc196dcb');
+  ribbon(radius,radius*.13,0,0,e.color);
+  ribbon(radius-1.4,4,0,0,'#fff9ff');
+  ribbon(radius+5,2,.08,.065,spin?'#ffcb4b':'#ff89cc');
+  ribbon(radius*.72,2.8,.05,.11,'#ffccdbbc');
+  const a=end*arc;
+  if(f<.66)glint(g,Math.cos(a)*radius,Math.sin(a)*radius,7+Math.sin(f*Math.PI)*5,e.color);
+}
+
+function drawDashLayer(run,g=ctx){
+  const d=run.player.dash;
+  for(const e of run.effects){
+    if(e.kind==='echoNina')drawEcho(g,e);
+    if(e.kind==='wake')drawWake(g,e.x,e.y,e.angle,e.length,1-e.life/e.duration);
+  }
+  if(d)drawWake(g,d.x,d.y,d.angle,d.travel,0);
+}
+function drawEffect(e,g=ctx){
+  const f=1-e.life/e.duration;
   g.save();
   g.globalAlpha=1-f*f;
   switch(e.kind){
-    case 'cut':{
-      const phase=Math.min(1,f/.72);
-      const span=2*e.half;
-      const end=span*(.5-.5*Math.cos(Math.PI*phase));
-      const from=Math.max(0,end-span*.48);
-      g.translate(e.owner.x,e.owner.y);g.rotate(e.angle);g.scale(1,e.dir);g.rotate(-e.half);
-      g.globalAlpha=(1-f*f)*.93;
-      g.beginPath();g.arc(0,0,e.radius,from,end);g.arc(0,0,e.radius*.55,end,from,true);g.closePath();
-      const shade=g.createRadialGradient(0,0,e.radius*.55,0,0,e.radius);
-      shade.addColorStop(0,e.color+'05');shade.addColorStop(.85,e.color+'70');shade.addColorStop(1,e.color+'ea');
-      g.fillStyle=shade;g.fill();
-      g.beginPath();g.arc(0,0,e.radius,from,end);g.strokeStyle='#fff3fc';g.lineWidth=2.6;g.stroke();
+    case 'cut':bladeTrail(g,e,f);break;
+    case 'steelHit':{
+      g.translate(e.x,e.y);g.rotate(e.angle);
+      const w=21+24*smooth(f*2);
+      streak(g,-w,0,2*w,6*(1-f),'#ff2067');
+      streak(g,-w,0,2*w,3*(1-f),'#fffbeb');
+      glint(g,0,0,16*(1-f),'#ff89c0');
+      break;
+    }
+    case 'scatterSilk':{
+      g.translate(e.x,e.y);
+      for(let i=0;i<11;i++){
+        const a=e.angle+Math.PI+Math.sin(i*2.19)*1.43;
+        const r=(12+Math.sqrt(f)*44)*(.67+(i%4)*.17);
+        g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r+12*f*f);
+        g.rotate(a+i+f*5);
+        streak(g,-4,0,10-4*f,3.6*(1-f),i%2?'#ff397c':'#ffd4e5');g.restore();
+      }
+      break;
+    }
+    case 'cross':{
+      g.translate(e.x,e.y);g.rotate(e.angle);
+      const r=e.radius;
+      glow(g,0,0,r*1.38,'#f723715a');
+      for(let j=0;j<2;j++){
+        const local=f-j*.255;
+        if(local<0)continue;
+        const fade=smooth((local-.49)/.43),speed=.42+.63*smooth(local/.18);
+        g.save();g.rotate(j?-.72:.72);
+        g.globalAlpha*=1-fade;
+        const left=-r*(1-.52*fade),w=(speed+1)*r;
+        streak(g,left,0,w,26,'#f30f5c70');
+        streak(g,left,0,w,13,'#ff3185');
+        streak(g,left,-.5,w,6,'#fff1f2');
+        streak(g,left+15,10,w*.75,1.8,'#ff85bb');
+        glint(g,left+w,0,13,'#ffd980');g.restore();
+      }
+      if(f>.28)glint(g,0,-4,29*(1-f),'#fff6d5');
       break;
     }
     case 'blast':{
@@ -2445,7 +2773,18 @@ function drawHUD(run){
       label(g,key,x-4,693,20,key==='E'?horn:dim);
       label(g,name,x+22,693,20,white,'left');
     }
-  }else label(g,'SIRENE / PULSO',slots[2],693,20,white);
+  }else if(!isBlade(p))label(g,'SIRENE / PULSO',slots[2],693,20,white);
+  if(isBlade(p)){
+    const x=touchMode?slots[2]-68:753;
+    const ready=p.dashCD===0,primed=p.landing>0 || !!p.dash;
+    const color=primed?'#ffefab':ready?current.color:'#a998b5';
+    mark(g,'dash',x,681,26,color);
+    const name=primed?'ATAQUE  X':touchMode?'DASH':'ESPAÇO';
+    label(g,name,x+35,690,20,color,'left');
+    box(g,x+35,704,86,4,'#402a4c');
+    box(g,x+35,704,86*(primed?1:1-p.dashCD/blink.cooldown),4,color);
+  }
+
   if(!touchMode && (p.weapon==='eco'||p.weapon==='faisca')){
     let i=0;
     for(const [iconName,level] of [['beam',p.width],['ricochet',p.bounces],['pierce',p.pierce/2]]){
@@ -2498,11 +2837,18 @@ function drawGame(run){
     box(g,x-7,y-2,14,4,'#d12e46');box(g,x-2,y-7,4,14,'#d12e46');
   }
   const order=[];
+  const ninjaFront=run.player.dash||run.player.cross||run.player.landing;
   for(const b of furniture)order.push({y:b.y+b.h,draw:()=>drawFurniture(b,run)});
   for(const s of speakers)order.push({y:s.y+12,draw:()=>drawSpeaker(s,run)});
   for(const z of run.enemies)if(z.hp>0)order.push({y:z.y+18,draw:()=>drawActor(z,false,run)});
-  order.push({y:run.player.y+24,draw:()=>drawActor(run.player,true,run)});
+  if(!ninjaFront)order.push({y:run.player.y+24,draw:()=>drawActor(run.player,true,run)});
   order.sort((a,b)=>a.y-b.y).forEach(e=>e.draw());
+  // Durante a travessia, preservar a silhueta acima da horda e dos dois cortes.
+  if(isBlade(run.player)){
+    drawDashLayer(run);
+    for(const fx of run.effects)if(fx.kind==='cross')drawEffect(fx);
+    if(ninjaFront)drawActor(run.player,true,run);
+  }
   for(const o of run.orbs){
     if(o.travel<o.muzzle-4)continue;
     const trail=Math.min(38,o.travel-o.muzzle+4);
@@ -2510,7 +2856,9 @@ function drawGame(run){
     glow(g,o.x,o.y,24,'#ff5832f5');ring(g,o.x,o.y,8,'#ff9030',3);
     oval(g,o.x,o.y,6,6,'#ffe6be');
   }
-  for(const fx of run.effects)drawEffect(fx);
+  for(const fx of run.effects){
+    if(fx.kind!=='cross' && fx.kind!=='echoNina' && fx.kind!=='wake')drawEffect(fx);
+  }
   if(run.red>0){
     const damage=g.createRadialGradient(640,360,180,640,360,705);
     damage.addColorStop(0,'#ff403000');
@@ -2556,9 +2904,9 @@ function drawRain(seconds,playing){
 let run=null, page='home', touchMode=matchMedia('(pointer:coarse)').matches;
 let rainOn=true;
 const keys=new Set();
-const input={x:0,y:0,shoot:false};
+const input={x:0,y:0,shoot:false,dash:false};
 const sticks={move:{x:0,y:0,id:null}, aim:{x:0,y:0,id:null}};
-let mouseDown=false,shotRequested=false,toastTimer,helpTab=0;
+let dashRequested=false,mouseDown=false,shotRequested=false,toastTimer,helpTab=0;
 function toast(message){
   const el=$('notice');
   el.textContent=message;el.style.display='block';
@@ -2570,6 +2918,7 @@ function quietInput(){
   mouseDown=false;
   shotRequested=false;
   input.shoot=false;
+  input.dash=dashRequested=false;
   for(const [name,s] of Object.entries(sticks)){
     s.id=null;s.x=s.y=0;
     $(name+'Joy').firstElementChild.style.transform='';
@@ -2772,12 +3121,24 @@ function previewCrew(now){
     const bob=walkBob(p);
     g.save();g.clearRect(0,0,164,178);g.imageSmoothingEnabled=true;
     if(isBlade(p)){
-      p.angle=-.72;
-      g.translate(54,100);g.scale(1.82,1.82);
+      p.showcase=true;p.clock=walking?t:0;
+      p.angle=p.cutAngle=-.31;
+      const beat=walking?t%2.85:0;
+      p.combo=beat<1.63?1:2;
+      p.slashDir=p.combo===1?1:-1;
+      const elapsed=beat-(p.combo===1?.94:1.63);
+      p.swingDuration=.55;
+      p.swing=elapsed>0?Math.max(0,p.swingDuration-elapsed):0;
+      g.translate(58,102);g.scale(1.2,1.2);
     }else{g.translate(70,92);g.scale(2,2)}
     oval(g,0,32,26,4,'#030614ac');
     g.translate(0,bob);
     drawSurvivor(g,p,bob);
+    if(p.swing){
+      g.translate(0,-bob);
+      bladeTrail(g,{owner:p,combo:p.combo,dir:p.slashDir,angle:p.cutAngle,half:bladeArc(p),
+        radius:bladeSpan(p),color:weapons.katana.color},1-p.swing/p.swingDuration);
+    }
     g.restore();
   });
 }
@@ -2861,6 +3222,101 @@ function settingsPanel(){
   rain.type='checkbox';rain.checked=rainOn;rain.oninput=()=>{rainOn=rain.checked;saveSetting('rain',rainOn)};
   button('Voltar',back,'big primary');
 }
+// Demonstração com relógio e partida próprios. O jogo em pausa conserva os
+// inimigos, o equipamento, a carga do especial e a sequência aleatória.
+function showNinaMoves(help){
+  const wrap=node('div',null,'ninaDemo',help);
+  const video=node('canvas',null,'',wrap);
+  video.width=1008;video.height=428;
+  video.setAttribute('aria-label','Nina combina três cortes, desvia da investida do Cobrador e finaliza com um corte em X.');
+  const g=video.getContext('2d',{alpha:false});
+  g.scale(2,2);g.imageSmoothingEnabled=false;
+  const controls=node('div',null,'ninaTools',wrap);
+  const caption=node('strong',null,'',controls);
+  let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toggle=button('',()=>{paused=!paused;toggleLabel()},'tab',null,controls);
+  function toggleLabel(){
+    toggle.replaceChildren(icon(paused?'start':'pause'),document.createTextNode(paused?'Assistir':'Pausar'));
+  }
+  toggleLabel();
+  node('p',touchMode?'Use o botão rosa para avançar. Arraste o controle esquerdo para dirigir o dash. Toque no direito durante a esquiva ou logo ao chegar para finalizar em X.':
+    'Pressione Espaço ou Shift para avançar. Use uma direção para desviar ou fique parado para seguir a mira. Clique durante o dash ou logo ao chegar para finalizar em X.','',help);
+  if(!run)button('Jogar com Nina',()=>{saveSetting('hero','nina');start(false,'nina')},'big primary','blade',help);
+  const still=document.createElement('canvas');
+  still.width=1008;still.height=428;
+  const bg=still.getContext('2d');
+  bg.scale(2,2);
+  const sky=bg.createLinearGradient(0,0,0,134);
+  sky.addColorStop(0,'#060f24');sky.addColorStop(.7,'#342546');sky.addColorStop(1,'#ae4266');
+  box(bg,0,0,504,215,sky);
+  const rand=randomSequence(13);
+  for(let i=0;i<46;i++)box(bg,rand()*504,rand()*74,1,1,'#e9faff91');
+  glow(bg,377,54,87,'#ff3f89b0');oval(bg,377,54,31,31,'#ffadc0');
+  for(let i=0;i<6;i++)box(bg,338,56+i*5,78,.9+i*.25,'#792c54');
+  for(let x=0;x<504;){
+    const w=Math.round(10+rand()*28),h=27+Math.round(rand()*44);
+    box(bg,x,137-h,w,h,'#15162e');
+    if(rand()<.48)box(bg,x+5,119-h,2,21,'#101428');
+    for(let y=141-h;y<132;y+=6)for(let j=3;j<w-3;j+=6){
+      if(rand()<.36)box(bg,x+j,y,3,2,rand()<.35?'#e66c87':'#5b668b');
+    }
+    x+=w+2;
+  }
+  box(bg,0,130,504,86,'#0c1729');
+  for(let i=0;i<=504;i+=30)box(bg,i,105,3,27,'#070e1d');
+  for(const y of [105,116,127]){
+    box(bg,0,y,504,3,'#070e1d');box(bg,0,y,504,1,'#7d5670');
+  }
+  for(let i=0;i<90;i++)box(bg,rand()*504,135+73*rand(),4+rand()*29,1,'#63749634');
+  for(const x of [25,479]){
+    box(bg,x-2,24,4,116,'#030d1d');box(bg,x-5,19,10,32,'#070c18');
+    box(bg,x-2,21,4,27,'#76faff');glow(bg,x,33,29,'#12c9fbc6');
+  }
+  let demo,tick=0,lastTime=0,remainder=0;
+  const total=196;
+  function reset(){
+    demo=new Run(()=>{},randomSequence(13),'nina');
+    // O corredor central usado na demonstração está livre em ambos os mapas.
+    if(run?.stage===2)loadArena(2);
+    demo.delay=99;demo.player.x=504;demo.aim={x:1104,y:353};
+    demo.spawn('brutamontes',{x:668,y:353});
+    Object.assign(demo.enemies[0],{hp:330,maxHp:330,speed:23,face:-1});
+    tick=0;
+  }
+  function step(){
+    if(++tick>=total){reset();return}
+    if(tick===102){
+      demo.spawn('cobrador',{x:772,y:353});
+      Object.assign(demo.boss,{countdown:.41,heading:Math.PI,state:'tell',face:-1});
+      demo.spawn('brutamontes',{x:852,y:353});
+    }
+    demo.tick(1/60,{x:tick>=20 && tick<38?1:0,y:0,
+      shoot:(tick>=40 && tick<=84)||tick===138,dash:tick===132});
+  }
+  function frame(now){
+    if(!wrap.isConnected)return;
+    if(!paused)remainder+=Math.min(70,now-lastTime)*(tick>=130 && tick<=159?.014:.033);
+    lastTime=now;
+    while(remainder>=1){step();remainder--}
+    g.drawImage(still,0,0,504,214);
+    g.save();g.translate(-410,-233);
+    for(const z of demo.enemies)drawActor(z,false,demo,g);
+    drawDashLayer(demo,g);
+    for(const e of demo.effects)if(e.kind==='cross')drawEffect(e,g);
+    drawActor(demo.player,true,demo,g);
+    for(const e of demo.effects)if(['cut','steelHit','scatterSilk','spark'].includes(e.kind))drawEffect(e,g);
+    g.restore();
+    const name=tick<102?'Combo de katana':tick<142?'Corte Relâmpago':'Finalização em X';
+    if(caption.textContent!==name)caption.textContent=name;
+    box(g,0,211,504,3,'#35465c');box(g,0,211,504*tick/total,3,'#ff6faa');
+    requestAnimationFrame(frame);
+  }
+  reset();
+  if(paused)while(tick<150)step();
+  requestAnimationFrame(frame);
+}
+
+const hasNina=survivors.some(h=>h.id==='nina' && h.primary==='katana');
 function showHelp(){
   screen('help');heading('Como jogar');closeButton();
   const tabs=node('div',null,'tabs');
@@ -2869,17 +3325,20 @@ function showHelp(){
     helpTab=n;
     [...tabs.children].forEach((el,i)=>el.setAttribute('aria-selected',String(i===n)));
     help.replaceChildren();
-    if(n===0){
-      node('p','Lia usa o raio Eco. Raul tem cargas extras de sirene, gastas antes das cargas comuns. Nina tem muita vida e luta de perto com a katana. Segure o ataque para encadear cortes e terminar com um golpe mais forte.','',help);
+    $('panel').classList.toggle('ninaGuide',n===3);
+    goBack.hidden=n===3 && !run;
+    if(n===3)showNinaMoves(help);
+    else if(n===0){
+      node('p','Lia usa o raio Eco. Raul tem sirenes extras. Com Nina, segure o ataque para encadear três cortes de katana. O dash segue o movimento ou a mira se ela estiver parada. Nina se esquiva e corta quem atravessar. Ataque durante o dash ou logo ao chegar para finalizar em X.','',help);
       node('p','Fase 1 • Rodoviária. Sobreviva a cinco ondas. Cada uma dura 25 segundos mais o tempo para limpar a arena. Ao derrotar o Cobrador e o restante da última horda, você segue direto ao túnel.','',help);
       node('p','Após a segunda onda, escolha Grave, Faísca, Leque ou Sismo. Nina escolhe uma técnica de katana. Os raios de Eco e Faísca podem ricochetear em obstáculos internos e param nas bordas.','',help);
       node('p','Fase 2 • Túnel do Apagão. Leve uma célula até A, B ou C. Fique no círculo por 4 segundos, mesmo atirando. Volte à base para buscar outra célula. Ligue os três painéis para abrir o portão.','',help);
       node('p','As grades piscam antes de dar choque em você e nos infectados. Desligue a grade ligando o painel da mesma letra. Use a sirene para distrair a horda e o pulso para afastá-la.','',help);
     } else if(n===1){
       const binds=touchMode?[
-        ['Esquerda','Arraste para se mover'],['Direita','Arraste para mirar e atacar'],['Toque direito','Ataque com mira automática'],['Sirene','Atrair a horda para a sirene da mira'],['Pulso','Afastar infectados'],['Troca','Alternar entre as armas disponíveis']
+        ['Esquerda','Arraste para se mover'],['Direita','Arraste para mirar e atacar'],['Toque direito','Ataque com mira automática'],['Sirene','Atrair a horda para a sirene da mira'],['Pulso','Afastar infectados'],['Dash','Nina • Botão rosa para o Corte Relâmpago'],['Troca','Alternar entre as armas disponíveis']
       ]:[
-        ['W A S D','Mover personagem'],['Mouse','Mirar e segurar o botão esquerdo para atacar'],['E','Acionar a sirene mais próxima da mira'],['Q','Empurrar os inimigos ao redor'],['1 2','Alternar entre as armas disponíveis'],['Esc','Pausar ou continuar'],['M F','Som e tela cheia']
+        ['W A S D','Mover personagem'],['Mouse','Mirar e segurar o botão esquerdo para atacar'],['Espaço Shift','Nina • Corte Relâmpago e esquiva'],['E','Acionar a sirene mais próxima da mira'],['Q','Empurrar os inimigos ao redor'],['1 2','Alternar entre as armas disponíveis'],['Esc','Pausar ou continuar'],['M F','Som e tela cheia']
       ];
       for(const [binding,description] of binds){
         const row=node('div',null,'row',help), col=node('div',null,'',row);
@@ -2901,9 +3360,11 @@ function showHelp(){
       }
     }
   }
-  ['Objetivo','Controles','Infectados'].forEach((caption,i)=>button(caption,()=>open(i),'tab',null,tabs));
+  const chapters=['Objetivo','Controles','Infectados'];
+  if(hasNina)chapters.push('Nina');
+  chapters.forEach((caption,i)=>button(caption,()=>open(i),'tab',null,tabs));
+  const goBack=button('Voltar',back,'big primary');
   open(helpTab);
-  button('Voltar',back,'big primary');
 }
 function choicePanel(){
   screen('choice');
@@ -3036,6 +3497,9 @@ function bindControls(){
   $('touchE').onpointerdown=()=>run.use('horn');
   $('touchQ').onpointerdown=()=>run.use('pulse');
   $('touchW').onpointerdown=()=>run.changeWeapon();
+  $('touchDash').onpointerdown=e=>{
+    if(page==='game' && e.button===0){e.preventDefault();dashRequested=true}
+  };
   bindStick('move');bindStick('aim');
   window.addEventListener('pointerdown',e=>{
     audio.unlock();
@@ -3069,6 +3533,11 @@ function bindControls(){
       const i=all.indexOf(document.activeElement);
       all[(i+(e.shiftKey?-1:1)+all.length)%all.length]?.focus();e.preventDefault();return;
     }
+    if(page==='game' && ['Space','ShiftLeft','ShiftRight'].includes(e.code) && isBlade(run.player)){
+      e.preventDefault();
+      if(!e.repeat)dashRequested=true;
+      return;
+    }
     if(e.repeat)return;
     audio.unlock();
     if(e.code==='Escape'){
@@ -3100,10 +3569,13 @@ function readInput(){
   const pressed=(key,arrow)=>Number(keys.has(key)||keys.has(arrow));
   input.x=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+sticks.move.x;
   input.y=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp')+sticks.move.y;
+  input.dash=dashRequested;dashRequested=false;
   input.shoot=shotRequested || mouseDown || sticks.aim.id!==null;
   shotRequested=false;
   if(touchMode){
     $('touchW').hidden=!run.player.special;
+    $('touchDash').hidden=!isBlade(run.player);
+    $('touchDash').disabled=run.player.dashCD>0;
     $('touchQ').disabled=run.player.charges<=0;
     $('touchE').disabled=hornCharges(run.player)<=0;
     if(sticks.aim.id!==null){
@@ -3169,7 +3641,10 @@ function initialize(){
   updateSound();
   drawTitle();resize();
   Promise.allSettled(ready).then(()=>{groundReady=false});
-  screen('home');
+  if(hasNina && location.hash==='#nina'){
+    helpTab=3;
+    showHelp();
+  }else screen('home');
   lastTick=performance.now();
   setInterval(simulate,1000/60);
   requestAnimationFrame(animate);

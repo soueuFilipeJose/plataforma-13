@@ -280,6 +280,120 @@ const nina=()=>new Run(()=>{},randomSequence(17),'nina');
   assert.equal(g.player.technique,'finisher');
   g.resetTunnel();assert.equal(g.player.weapon,'katana');
 }
+// Corte Relâmpago. Cada pressionamento dispara um avanço, com um impacto
+// por alvo e um remate independente se houver ataque durante a janela.
+const dashInput={...idle,dash:true};
+const dashSim=(g,params={})=>{tick(g,1,{...dashInput,...params});tick(g,9)};
+for(const id of ['lia','raul']){
+  const g=new Run(()=>{},randomSequence(17),id),p=g.player;
+  const origin={x:p.x,y:p.y};
+  dashSim(g);
+  assert.equal(distance(p,origin),0);
+  assert(!p.dash && !p.dashCD && !p.invulnerable);
+}
+{
+  const g=nina(),p=g.player;
+  g.delay=999;g.aim={x:1050,y:p.y};
+  const start=p.x,charges=hornCharges(p);
+  for(const [x,y] of [[651,353],[744,350],[730,434]]){
+    g.spawn('brutamontes',{x,y});
+    g.enemies.at(-1).speed=0;
+  }
+  const [a,b,c]=g.enemies;
+  tick(g,1,dashInput);
+  assert(p.dash && p.invulnerable && g.effects.some(e=>e.kind==='echoNina'));
+  g.aim={x:p.x,y:50};
+  tick(g,9);
+  near(p.x-start,208);near(p.y,353);
+  assert(!p.dash && p.landing && p.dashCD && !p.cross);
+  near(p.hp,p.maxHp);
+  near(a.maxHp-a.hp,weapons.katana.damage*p.power);
+  near(b.maxHp-b.hp,weapons.katana.damage*p.power);
+  near(c.hp,c.maxHp);
+  near(hornCharges(p),charges);
+  const landed=p.x;
+  tick(g,1,dashInput);
+  near(p.x,landed);assert(!p.dash);
+  tick(g,140);
+  assert(!p.dashCD && !p.landing && !p.invulnerable);
+  tick(g,1,{...dashInput,x:-1});
+  assert(p.dash && p.x<landed);
+}
+for(const at of [0,4,15]){
+  const g=nina(),p=g.player;
+  g.aim={x:1100,y:p.y};
+  for(const [x,y] of [[798,353],[821,407],[934,353]]){
+    g.spawn('brutamontes',{x,y});
+    g.enemies.at(-1).speed=0;
+  }
+  const [a,b,c]=g.enemies;
+  for(let i=0;i<19;i++)tick(g,1,{...idle,shoot:i===at,dash:i===0});
+  assert(p.cross && !p.landing && !p.dash);
+  assert.equal(g.effects.filter(e=>e.kind==='cross').length,1);
+  assert(a.hp<=0 && g.kills===1);
+  near(b.maxHp-b.hp,1.35*weapons.katana.damage*p.power);
+  near(c.hp,c.maxHp);
+  assert(!g.effects.some(e=>e.kind==='cut'));
+  tick(g,23);tick(g,1,{...idle,shoot:true});
+  assert(!p.cross && p.swing && p.combo===1);
+}
+{
+  const g=nina(),p=g.player;
+  p.x=405;p.y=245;
+  g.spawn('arrastado',{x:532,y:245});
+  dashSim(g,{x:1,shoot:true});
+  assert(p.x>456 && p.x<=457 && inside(p,p.r));
+  assert.equal(g.kills,0); // O alvo estaria no raio do X, atrás da pilastra.
+  g.nextWave();assert(!p.dashCD && !p.cross);
+  p.x=457;dashSim(g,{x:1});
+  near(p.x,457);assert(!p.dashCD);
+  dashSim(g,{y:1});near(p.x,457);near(p.y,453);
+  g.nextWave();p.x=457;p.y=245;
+  dashSim(g,{x:-1});assert(p.x>337 && p.x<338); // Parte da pilastra e para na bilheteria.
+  g.nextWave();p.x=1160;p.y=351;
+  dashSim(g,{x:1});near(p.x,bounds.right-p.r);
+}
+{
+  const g=nina(),p=g.player;
+  g.spawn('cobrador',{x:p.x+96,y:p.y});
+  Object.assign(g.boss,{state:'dash',countdown:.8,heading:Math.PI});
+  dashSim(g,{x:1});
+  assert(p.x>g.boss.x && p.hp===p.maxHp);
+  g.enterTunnel(true);
+  assert(!g.player.dash && !g.player.dashCD);
+  const pos={...g.player};
+  tick(g,5,dashInput);near(distance(g.player,pos),0);
+  g.choose(0);
+  const q=g.player;
+  q.x=335;q.y=375;q.invulnerable=0;g.waveElapsed=3.7;
+  assert.equal(gridState(g.panels[0],g.waveElapsed),'live');
+  dashSim(g,{x:1});
+  assert(q.x>405 && q.hp===q.maxHp && q.dashCD);
+  g.resetTunnel();assert(!g.player.dash && !g.player.dashCD && !g.player.landing);
+}
+{
+  const g=nina();
+  const rand=randomSequence(139);
+  // Verificar os cantos e laterais inclusive nos quadros intermediários.
+  for(const stage of [1,2]){
+    if(stage===2){g.enterTunnel(true);g.choose(0)}
+    const q=g.player;g.delay=9999;
+    for(let i=0;i<720;i++){
+      do{q.x=40+1200*rand();q.y=101+530*rand()}while(!inside(q,q.r));
+      const a=i*Math.PI/360,x=Math.cos(a),y=Math.sin(a);
+      q.dashCD=0;g.waveElapsed=0;
+      const start={x:q.x,y:q.y};
+      tick(g,1,{x,y,dash:true,shoot:i%4===0});
+      for(let j=0;j<10;j++){
+        assert(inside(q,q.r-1e-5) && clearLine(start,q,q.r-1e-5));
+        assert(distance(start,q)<=208.0001);
+        tick(g);
+      }
+      assert.equal(g.mode,'playing');
+    }
+  }
+}
+console.log('OK • dash, esquiva, acerto único, remate em X, recarga e 1.440 trajetórias nas duas fases');
 for(const style of ['finisher','parry','harvest']){
   const g=nina(),p=g.player;
   upgrades[style].enable(p);
@@ -338,7 +452,8 @@ for(const type of ['arrastado','disparado','brutamontes','cobrador']){
   assert(z.step===frozen && z.gait===0);
 }
 console.log('OK • dificuldade, passagem automática, sirenes, katana, armas e infectados');
-function campaign(seed,special,direct,order,heroId='lia'){
+function campaign(seed,special,direct,order,heroId='lia',dash=false){
+  let uses=0;
   const g=new Run(()=>{},randomSequence(seed),heroId);
   if(direct)g.enterTunnel(true);
   let stage2Time=0,seenBoss=false;
@@ -388,12 +503,18 @@ function campaign(seed,special,direct,order,heroId='lia'){
       if(distance(p,close)<(isBlade(p)?32:58) && p.charges)g.use('pulse');
       input.shoot=true;
     }
+    if(dash && !p.dashCD && g.mode==='playing'){
+      if(g.stage===1 && close && distance(p,close)>110 && distance(p,close)<240)input.dash=true;
+      if(g.stage===2 && dest && distance(p,routeTo(p,dest))>229)input.dash=true;
+    }
     g.tick(dt,input);
+    if(input.dash && p.dashCD>0)uses++;
     assert(inside(g.player,g.player.r-.01));
     for(const z of g.enemies)assert(inside(z,z.r-.01));
   }
   console.log(direct?'Atalho':'Campanha',g.player.hero.name,special,'•',g.mode,'• fase',g.stage,'• ondas concluídas',direct?0:g.wave,'• painéis',g.online,'• tempo no túnel',Math.round(stage2Time),'s • HP',g.player.hp,'• abates',g.kills);
   assert.equal(g.mode,'win');
+  if(dash)assert(uses>2);
   if(!direct)assert(seenBoss && g.wave===5);
   assert.equal(g.online,3);
 }
@@ -401,9 +522,10 @@ campaign(4,'grave',false,[0,1,2]);
 campaign(11,'faisca',false,[1,2,0]);
 campaign(11,'faisca',false,[2,1,0],'raul');
 campaign(4,'katana',false,[1,0,2],'nina');
+campaign(9,'katana',false,[0,2,1],'nina',true);
 campaign(6,'leque',false,[0,2,1],'lia');
 campaign(8,'sismo',false,[1,2,0],'raul');
 for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
   campaign(16+order[0],'faisca',true,order);
 }
-console.log('OK • seis campanhas, seis ordens de ativação e fuga pelo portão');
+console.log('OK • sete campanhas, seis ordens de ativação e fuga pelo portão');

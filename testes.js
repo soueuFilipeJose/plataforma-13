@@ -10,8 +10,8 @@ const section=(a,b)=>{
 const source=section('const $ = id =>','function readSetting')+
   section('// Todas as distâncias','const canvas=');
 const api={};
-vm.runInNewContext(source+'\nObject.assign(globalThis,{Run,survivors,weaponTimers,specialWeapons,weapons,waveLevels,waveSeconds,lastWave,bladeArc,hornCharges,isBlade,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop});',api);
-const {Run,survivors,weaponTimers,specialWeapons,weapons,waveLevels,waveSeconds,lastWave,bladeArc,hornCharges,isBlade,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop}=api;
+vm.runInNewContext(source+'\nObject.assign(globalThis,{Run,survivors,weaponTimers,specialWeapons,weapons,waveLevels,waveSeconds,lastWave,bladeArc,hornCharges,isBlade,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,cargo,antenna,cargoRoute,relayRadius,relayTime,missions,techniqueFor,gridState,panels,depot,weaponPose,rayStop});',api);
+const {Run,survivors,weaponTimers,specialWeapons,weapons,waveLevels,waveSeconds,lastWave,bladeArc,hornCharges,isBlade,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,cargo,antenna,cargoRoute,relayRadius,relayTime,missions,techniqueFor,gridState,panels,depot,weaponPose,rayStop}=api;
 const fresh=(seed=17)=>new Run(()=>{},randomSequence(seed));
 const dt=1/60;
 const idle={x:0,y:0,shoot:false};
@@ -455,7 +455,7 @@ console.log('OK • dificuldade, passagem automática, sirenes, katana, armas e 
 function campaign(seed,special,direct,order,heroId='lia',dash=false){
   let uses=0;
   const g=new Run(()=>{},randomSequence(seed),heroId);
-  if(direct)g.enterTunnel(true);
+  if(direct)g.enterMission(direct===true?2:direct,true);
   let stage2Time=0,seenBoss=false;
   for(let i=0;i<730*60 && !['win','lose'].includes(g.mode);i++){
     if(g.mode==='choice'){
@@ -468,10 +468,10 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
       stage2Time+=dt;
       if(!direct)assert.equal(isBlade(p)?p.weapon:p.special,special);
     }
-    const dest=g.mode==='exit'?(g.stage===1?terminal:tunnel).wayOut:
-      g.stage===2?(g.carrying?panels[order[g.online]]:depot):null;
+    const dest=g.mode==='exit'?missions[g.stage].map.wayOut:
+      g.stage===2?(g.carrying?panels[order[g.online]]:depot):g.stage===3?g.transport:g.stage===4?g.relay:null;
     const input={...idle};
-    if(dest && distance(p,dest)>24){
+    if(dest && distance(p,dest)>(g.stage===3&&g.mode==='playing'?72:g.stage===4&&g.mode==='playing'?65:24)){
       const n=routeTo(p,dest);
       const a=Math.atan2(n.y-p.y,n.x-p.x);
       input.x=Math.cos(a);input.y=Math.sin(a);
@@ -497,6 +497,11 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
     }
     const close=g.enemies.filter(z=>z.hp>0 && clearLine(p,z)).sort((a,b)=>distance(p,a)-distance(p,b))[0];
     if(close){
+      if(g.stage>=3 && g.mode==='playing' && isBlade(p) && distance(p,close)>65 && distance(dest,close)<(g.stage===3?155:145)){
+        const n=routeTo(p,close),a=Math.atan2(n.y-p.y,n.x-p.x);input.x=Math.cos(a);input.y=Math.sin(a);
+      }
+      if(!isBlade(p) && !p.skillCD && g.mode==='playing')input.dash=true;
+      if(isBlade(p) && !p.dashCD && g.stage>=3 && distance(p,close)>75 && distance(p,close)<140){input.dash=true}
       g.aim={x:close.x,y:close.y};
       const next=p.special && !p.fire[p.special] && (['sismo','faisca'].includes(p.special)||distance(p,close)<320)?p.special:p.primary;
       if(p.weapon!==next)g.changeWeapon(next);
@@ -514,9 +519,9 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
   }
   console.log(direct?'Atalho':'Campanha',g.player.hero.name,special,'•',g.mode,'• fase',g.stage,'• ondas concluídas',direct?0:g.wave,'• painéis',g.online,'• tempo no túnel',Math.round(stage2Time),'s • HP',g.player.hp,'• abates',g.kills);
   assert.equal(g.mode,'win');
-  if(dash)assert(uses>2);
+  if(dash && !direct)assert(uses>2);
   if(!direct)assert(seenBoss && g.wave===5);
-  assert.equal(g.online,3);
+  if(direct)assert.equal(g.stage,direct===true?2:direct);else assert.equal(g.stage,4);
 }
 campaign(4,'grave',false,[0,1,2]);
 campaign(11,'faisca',false,[1,2,0]);
@@ -528,4 +533,8 @@ campaign(8,'sismo',false,[1,2,0],'raul');
 for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
   campaign(16+order[0],'faisca',true,order);
 }
-console.log('OK • sete campanhas, seis ordens de ativação e fuga pelo portão');
+for(const stage of [3,4])for(const hero of ['lia','raul','nina']){
+  campaign(13+stage,hero==='nina'?'katana':'faisca',stage,[0,1,2],hero,hero==='nina');
+}
+console.log('OK • sete campanhas de quatro fases, seis ordens dos painéis e seis missões de Arcade');
+

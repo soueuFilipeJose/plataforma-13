@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050d17">
-<title>Plataforma 13 · Santa Bruma · v5</title>
+<title>Plataforma 13 · Santa Bruma · v6</title>
 <style>
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 :root{
@@ -355,6 +355,7 @@ input[type=checkbox]{width:25px}
 }
 
 #touch #touchDash{color:#ff95c8;border:2px solid #ff579e;background:#410e32dd;box-shadow:0 0 13px #ed237570}
+#touch #touchDash[data-skill=nina]{left:auto;right:calc(5% + .3*var(--stick))!important}
 #touch #touchDash:disabled{opacity:.55;box-shadow:none;border-color:#9b748f;color:#c2a0b6;background:#260e24c9}
 #touch #touchDash:not(:disabled):active{background:#ff498c;color:white}
 
@@ -382,13 +383,26 @@ input[type=checkbox]{width:25px}
  #panel.ninaGuide p{line-height:1.35;font-size:15px}
 }
 
+
+.skillTip{margin:0;text-align:center;font-size:14px!important;line-height:1.25!important}
+#panel.arcade{width:min(900px,96vw)}
+.arcadeList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mapCard{display:flex;flex-direction:column;text-align:left;align-items:stretch;gap:8px;padding:10px;min-width:0;background:#101f2c;border:1px solid #42606e}
+.mapCard:hover,.mapCard:focus-visible{border-color:var(--warm);background:#263645}
+.mapCard canvas{width:100%;height:auto;aspect-ratio:16/6;object-fit:cover;background:#102332;border:1px solid #42505e}
+.mapCard strong{font:clamp(18px,3vw,25px) Barlow,Impact,sans-serif;color:#ffca47;text-transform:uppercase}
+.mapCard span{font:15px/1.35 Arial,sans-serif;color:#c6e2ea;text-transform:none;letter-spacing:0}
+@media(max-width:530px){.arcadeList{grid-template-columns:1fr 1fr;gap:6px}.mapCard{padding:7px;gap:4px}.mapCard span{font-size:12px}.mapCard strong{font-size:17px}}
+#touch #touchDash{--special:#ff95c8;color:var(--special);border-color:var(--special);background:#10243bdd;box-shadow:0 0 13px color-mix(in srgb,var(--special) 45%,transparent);left:calc(5% + .3*var(--stick));right:auto!important}
+@media(max-aspect-ratio:1/1){#touch #touchDash{left:calc(5% + .3*var(--stick));bottom:calc(5% + var(--stick) + 12px)} #touch #touchDash[data-skill=nina]{left:auto;right:calc(5% + .3*var(--stick))!important}}
+
 </style>
 </head>
 <body>
 <main id="game" aria-label="Plataforma 13">
   <div id="cover"></div>
   <div id="stage" hidden>
-    <canvas id="play" width="1280" height="720" aria-label="Plataforma 13. Rodoviária e Túnel do Apagão. Use WASD e o mouse, ou os controles na tela."></canvas>
+    <canvas id="play" width="1280" height="720" aria-label="Plataforma 13. Campanha de quatro fases e modo Arcade. Use WASD e o mouse, ou os controles na tela."></canvas>
     <button class="square" data-icon="pause" id="pause" aria-label="Pausar" title="Pausar (Esc)"></button>
   </div>
   <canvas id="weather" aria-hidden="true"></canvas>
@@ -397,7 +411,7 @@ input[type=checkbox]{width:25px}
       <h1><canvas width="356" height="170" id="logo" aria-label="Plataforma 13" role="img">Plataforma 13</canvas></h1>
       <div class="menuButtons">
         <button class="big primary" data-icon="start" id="start">Jogar</button>
-        <button class="big" data-icon="tunnel" id="tunnel" title="Ir direto ao Túnel do Apagão">Fase 2 · Túnel</button>
+        <button class="big" data-icon="tunnel" id="tunnel" title="Escolher fase e personagem">Modo Arcade</button>
         <button class="big" data-icon="pad" id="guide">Como jogar</button>
         <button class="big" data-icon="settings" id="settings">Opções</button>
       </div>
@@ -416,7 +430,7 @@ input[type=checkbox]{width:25px}
     <div class="joy" id="aimJoy" aria-label="Disparar"><i></i></div>
     <button id="touchE" data-icon="horn" aria-label="Sirene"></button>
     <button id="touchQ" data-icon="pulse" aria-label="Pulso"></button>
-    <button id="touchDash" data-icon="dash" aria-label="Dash da Nina" hidden></button>
+    <button id="touchDash" data-icon="dash" aria-label="Habilidade especial" hidden></button>
     <button id="touchW" data-icon="swap" aria-label="Alternar arma"></button>
   </div>
   <div id="notice" role="status"></div>
@@ -692,9 +706,49 @@ const tunnelGates=[
 ];
 const terminal={furniture:terminalFurniture,speakers:terminalSpeakers,gates:terminalGates,wayOut:terminalExit};
 const tunnel={furniture:tunnelFurniture,speakers:tunnelSpeakers,gates:tunnelGates,wayOut:tunnelExit};
+
+// Os mapas de missão possuem objetivos e geometrias independentes.
+const cargoEntry={x:125,y:354};
+const cargoRoute=[{x:330,y:354},{x:640,y:354},{x:940,y:354},{x:1147,y:354}];
+const cargo={ furniture:[
+  {name:'container',x:250,y:125,w:245,h:115},{name:'container',x:681,y:117,w:223,h:106},
+  {name:'container',x:380,y:480,w:213,h:108},{name:'container',x:820,y:477,w:254,h:111},
+  {name:'pilastra',x:620,y:187,w:42,h:53},{name:'pilastra',x:665,y:505,w:42,h:53}
+],speakers:[{x:128,y:510},{x:612,y:105},{x:1157,y:486}],
+gates:[{x:54,y:135},{x:54,y:599},{x:170,y:617},{x:630,y:618},{x:1217,y:605},{x:1227,y:134},{x:990,y:113},{x:530,y:112}],
+wayOut:{x:1173,y:354}};
+const antennaCore={x:640,y:353,r:24};
+const relayRadius=150, relayTime=32;
+const antenna={furniture:[
+  {name:'servidor',x:225,y:155,w:140,h:100},{name:'servidor',x:915,y:155,w:140,h:100},
+  {name:'servidor',x:225,y:475,w:140,h:100},{name:'servidor',x:915,y:475,w:140,h:100},
+  {name:'bobina',x:473,y:128,w:49,h:62},{name:'bobina',x:762,y:128,w:49,h:62},
+  {name:'bobina',x:473,y:548,w:49,h:62},{name:'bobina',x:762,y:548,w:49,h:62}
+],speakers:[{x:107,y:354},{x:640,y:112},{x:1177,y:354}],
+gates:[{x:52,y:132},{x:52,y:592},{x:1227,y:133},{x:1227,y:592},{x:640,y:616},{x:850,y:114},{x:430,y:115}],
+wayOut:{x:1151,y:353}};
+const missions={
+  1:{name:'Rodoviária',desc:'Sobreviva a cinco ondas e enfrente O Cobrador.',map:terminal,color:'#ffca47'},
+  2:{name:'Túnel do Apagão',desc:'Transporte células e restaure os três painéis.',map:tunnel,color:'#66eeee'},
+  3:{name:'Pátio de Cargas',desc:'Escolte o veículo com suprimentos até o portão.',map:cargo,color:'#f2ab56'},
+  4:{name:'Antena Zero',desc:'Proteja a transmissão de resgate e derrote o Cobrador.',map:antenna,color:'#ae92ff'}
+};
+const mapFor=stage=>missions[stage]?.map||terminal;
+const techniques={
+  lia:{name:'Frequência Fantasma',short:'SOBRECARGA',icon:'wave',color:'#ffca47',cooldown:12,duration:4.5,
+    text:'Amplifica todas as armas, acelera ataques e alarga a perfuração dos raios.'},
+  raul:{name:'Torreta de Sucata',short:'TORRETA',icon:'bolt',color:'#5df2e4',cooldown:15,duration:9,
+    text:'Instala uma torreta que mira e dispara em infectados próximos.'},
+  nina:{name:'Corte Relâmpago',short:'DASH',icon:'dash',color:'#ff76a4',cooldown:2.4,
+    text:'Desvia, corta no avanço e finaliza em X.'}
+};
+const techniqueFor=p=>isBlade(p)?techniques.nina:techniques[p.hero.id]||techniques.lia;
+const specialReady=p=>isBlade(p)?p.dashCD===0:p.skillCD===0;
+const specialRatio=p=>isBlade(p)?1-p.dashCD/blink.cooldown:1-p.skillCD/techniqueFor(p).cooldown;
+
 let {furniture,speakers,gates,wayOut}=terminal;
 function loadArena(stage){
-  const map=stage===2?tunnel:terminal;
+  const map=mapFor(stage);
   if(furniture===map.furniture)return;
   ({furniture,speakers,gates,wayOut}=map);
   graphs.clear();
@@ -730,6 +784,7 @@ const isBlade=p=>p.primary==='katana';
 const weaponTimers=()=>Object.fromEntries(Object.keys(weapons).map(key=>[key,0]));
 const hornCharges=p=>p.charges+p.sirens;
 function recharge(p){
+  p.skillCD=0;
   p.charges=p.maxCharges;
   p.sirens=p.hero.hornBonus||0;
 }
@@ -791,7 +846,7 @@ const survivors=/* ELENCO */[
   "arm": "braco",
   "forearm": "antebraco",
   "build": 1,
-  "trait": "Eco · Tiro preciso"
+  "trait": "Frequência Fantasma"
  },
  {
   "id": "raul",
@@ -806,7 +861,7 @@ const survivors=/* ELENCO */[
   "arm": "braco_raul",
   "forearm": "antebraco_raul",
   "build": 1.14,
-  "trait": "Sirenes extras",
+  "trait": "Torreta · Sirenes extras",
   "hornBonus": 2
  },
  {
@@ -833,7 +888,7 @@ function makePlayer(heroId){
     rate:1,power:hero.damage/100,maxCharges:2,sirens:hero.hornBonus||0,range:168,lureTime:4,angle:0,face:1,
     step:0,gait:0,walkX:1,walkY:0,invulnerable:0,fire:weaponTimers(),flash:0,
     weapon:hero.primary||'eco',primary:hero.primary||'eco',special:null,charges:2,
-    clock:0,...freshDash(),swing:0,swingDuration:0,combo:0,comboTime:0,slashDir:1,edge:0,sweep:0,guard:0,technique:null,width:0,bounces:0,pierce:0,drain:0,shock:false};
+    clock:0,skillCD:0,boost:0,...freshDash(),swing:0,swingDuration:0,combo:0,comboTime:0,slashDir:1,edge:0,sweep:0,guard:0,technique:null,width:0,bounces:0,pierce:0,drain:0,shock:false};
 }
 function recover(p,amount){
   const before=p.hp;
@@ -1052,6 +1107,9 @@ function routeTo(actor,target){
 class Run {
   constructor(signal=()=>{},random=Math.random,heroId=survivors[0].id){
     this.stage=1;
+    this.direct=false;
+    this.arcade=false;
+    this.turret=null;
     loadArena(1);
     this.signal=signal;
     this.random=random;
@@ -1088,6 +1146,7 @@ class Run {
     this.player.flash=0;
     recover(this.player,5);
     this.effects.length=0;
+    this.turret=null;this.player.boost=0;
     this.waveElapsed=0;
     this.delay=0;
     this.streak=0;
@@ -1103,12 +1162,12 @@ class Run {
   }
   spawn(type,point){
     const spec=types[type];
-    const level=this.stage===2?5+this.online:this.level;
+    const level=this.stage===2?5+this.online:this.stage===3?10+this.cargoIndex:this.stage===4?12:this.level;
     const bonus=Math.floor((level-1)/3);
     const hp=spec.life+(type==='cobrador'?0:bonus*(type==='brutamontes'?17:9));
     const z={type,x:point.x,y:point.y,r:spec.radius,maxHp:hp,hp,face:1,step:((point.x+point.y)*.37)%TAU,flash:0,stun:0,gait:0,attack:0,walkX:1,walkY:0,
       speed:spec.speed+(level-1)*2.45+this.random()*7,routeTime:0,chargeTime:1.5+this.random(),
-      state:'walk',countdown:0,heading:0};
+      state:'walk',countdown:0,heading:0,objectiveFocus:this.enemies.length%3===0};
     if(type==='cobrador')this.boss=z;
     this.enemies.push(z);
   }
@@ -1146,13 +1205,15 @@ class Run {
       p.power*=1.2;
     }
     this.direct=direct;
+    this.arcade=direct || this.arcade;
     this.checkpoint={player:{...p,...freshDash(),fire:weaponTimers()},
       score:this.score,kills:this.kills,elapsed:this.elapsed};
     this.resetTunnel();
   }
   resetTunnel(){
     const saved=this.checkpoint;
-    this.player={...saved.player,fire:{...saved.player.fire},x:depot.x,y:depot.y,
+    loadArena(2);this.turret=null;
+    this.player={...saved.player,skillCD:0,boost:0,fire:{...saved.player.fire},x:depot.x,y:depot.y,
       swing:0,combo:0,comboTime:0,sirens:saved.player.hero.hornBonus||0,
       charges:saved.player.maxCharges,hp:saved.player.maxHp,angle:0,face:1,invulnerable:1.6,
       flash:0,step:0,gait:0,walkX:1,walkY:0,aimDist:358};
@@ -1163,6 +1224,137 @@ class Run {
     this.panels=panels.map(s=>({...s,active:false,charge:0}));
     this.offer('arrival');
   }
+
+  enterMission(stage,direct=false){
+    if(stage===2){this.enterTunnel(direct);return}
+    this.stage=stage;this.direct=direct;this.arcade=direct||this.arcade;
+    const p=this.player;
+    if(direct){
+      if(isBlade(p)){p.technique='finisher';p.edge=1}
+      else{p.special='faisca';p.width=1;p.weapon=p.special}
+      p.power*=stage===4?1.65:1.4;
+      p.rate*=1.2;
+    }
+    this.checkpoint={player:{...p,...freshDash(),fire:weaponTimers(),skillCD:0,boost:0},
+      score:this.score,kills:this.kills,elapsed:this.elapsed};
+    this.resetMission();
+  }
+  resetMission(){
+    const stage=this.stage,saved=this.checkpoint;
+    loadArena(stage);
+    const entry=stage===3?{x:142,y:308}:{x:640,y:525};
+    this.player={...saved.player,...freshDash(),...entry,fire:weaponTimers(),skillCD:0,boost:0,
+      hp:saved.player.maxHp,charges:saved.player.maxCharges,sirens:saved.player.hero.hornBonus||0,
+      angle:0,face:1,invulnerable:1.6,flash:0,step:0,gait:0,walkX:1,walkY:0,
+      swing:0,combo:0,comboTime:0,aimDist:358};
+    Object.assign(this,{mode:'playing',score:saved.score,kills:saved.kills,elapsed:saved.elapsed,
+      delay:1.1,waveElapsed:0,patrol:0,streak:0,lastKill:-10,signalTime:0,speaker:null,
+      red:0,shake:0,boss:null,aim:{x:900,y:353},message:null,packs:[],effects:[],warnings:[],enemies:[],orbs:[],turret:null,
+      online:0,connected:null,cargoIndex:0,cargoHold:0,transport:{...cargoEntry,r:24,hp:260,maxHp:260,hitCD:0},
+      relay:{...antennaCore,hp:250,maxHp:250,hitCD:0},uploaded:0,bossCalled:false,
+      rally:false});
+    this.offer('arrival');
+  }
+  clearForExit(title,message){
+    this.mode='exit';this.enemies=[];this.warnings=[];this.orbs=[];this.signalTime=0;this.turret=null;
+    this.banner(title,message,2.3);this.signal('audio','horn');
+  }
+  completeStage(){
+    if(this.arcade || this.stage===4){this.end(true);return}
+    this.score+=1800;
+    this.enterMission(this.stage+1);
+  }
+  skill(p,input){
+    if(isBlade(p)){this.startDash(p,input);return}
+    if(p.skillCD>0 || this.mode!=='playing')return;
+    const skill=techniqueFor(p);
+    p.skillCD=skill.cooldown;
+    if(p.hero.id==='raul'){
+      const angle=distance(p,this.aim)>1?direction(p,this.aim):p.angle;
+      const offset=wallDistance(p,Math.cos(angle),Math.sin(angle),48,18);
+      const at={x:clamp(p.x+Math.cos(angle)*Math.max(0,offset-1),bounds.left+17,bounds.right-17),y:clamp(p.y+Math.sin(angle)*Math.max(0,offset-1),bounds.top+17,bounds.bottom-17)};
+      if(!inside(at,16)){at.x=p.x;at.y=p.y;}
+      // A torreta não bloqueia o jogador, nem cria um obstáculo na navegação.
+      this.turret={...at,life:skill.duration,fire:0,angle,owner:p};
+      this.effect('ring',at,.5,{radius:62,color:skill.color});
+    }else{
+      p.boost=skill.duration;
+      for(const key in p.fire)p.fire[key]=0;
+      this.effect('ring',p,.5,{radius:155,color:skill.color});
+    }
+    this.effect('text',p,1,{color:skill.color,text:skill.short});
+    this.signal('audio',p.hero.id==='raul'?'pick':'pulse');
+  }
+  tickSkill(dt){
+    const p=this.player;
+    p.skillCD=Math.max(0,p.skillCD-dt);if(p.skillCD<1e-6)p.skillCD=0;
+    p.boost=Math.max(0,p.boost-dt);
+    const t=this.turret;
+    if(!t)return;
+    t.life-=dt;t.fire-=dt;
+    if(t.life<=0){this.effect('ring',t,.3,{radius:38,color:'#5df2e4'});this.turret=null;return}
+    if(t.fire>0)return;
+    const target=this.enemies.filter(z=>z.hp>0 && distance(t,z)<365 && clearLine(t,z)).sort(byDistance(t))[0];
+    if(!target)return;
+    t.angle=direction(t,target);t.fire=.27;
+    this.effect('line',t,.12,{end:{x:target.x,y:target.y},color:'#5df2e4',width:7});
+    this.hit(target,32*p.power);
+    this.signal('audio','eco');
+  }
+  missionPatrol(){
+    const max=this.stage===3?12+this.cargoIndex:15;
+    if(this.delay>0 || this.enemies.length+this.warnings.length>=max)return;
+    const target=this.stage===3?this.transport:this.relay;
+    const choices=gates.filter(g=>distance(g,this.player)>215 && distance(g,target)>185)
+      .map(g=>({g,order:this.random()})).sort((a,b)=>a.order-b.order);
+    const count=Math.min(max-this.enemies.length-this.warnings.length,this.stage===4?5:4);
+    for(let i=0;i<count && i<choices.length;i++){
+      const type=i===0 && this.patrol%3===2?'brutamontes':i===1?'disparado':'arrastado';
+      this.warnings.push({...choices[i].g,type,time:.9+i*.13});
+    }
+    this.delay=this.stage===4?3.2:3.4;
+    this.patrol++;
+  }
+  missionObjective(dt){
+    const p=this.player;
+    if(this.stage===3){
+      const v=this.transport;
+      v.hitCD=Math.max(0,v.hitCD-dt);
+      this.rally=distance(p,v)<=165;
+      if(v.hp<=0){this.end(false);return}
+      if(!this.rally)return;
+      if(this.cargoHold>0){this.cargoHold=Math.max(0,this.cargoHold-dt);return}
+      const target=cargoRoute[this.cargoIndex];
+      if(!target)return;
+      const d=distance(v,target),stride=Math.min(d,45*dt);
+      if(d>0){v.x+=(target.x-v.x)/d*stride;v.y+=(target.y-v.y)/d*stride}
+      if(d>stride+.001)return;
+      this.cargoIndex++;this.cargoHold=1.5;this.score+=800;
+      recharge(p);recover(p,18);v.hp=Math.min(v.maxHp,v.hp+35);
+      this.effect('ring',v,.65,{radius:160,color:'#f6ca75'});
+      if(this.cargoIndex===cargoRoute.length){this.clearForExit('CARGA ENTREGUE','Alcance o portão de saída');return}
+      if(this.cargoIndex===2){this.offer('checkpoint');return}
+      this.banner('PONTO DE CONTROLE','Suprimentos e baterias repostos',1.7);
+    }else{
+      const v=this.relay;
+      v.hitCD=Math.max(0,v.hitCD-dt);
+      if(v.hp<=0){this.end(false);return}
+      this.rally=distance(p,v)<=relayRadius;
+      if(this.rally)this.uploaded=Math.min(relayTime,this.uploaded+dt);
+      if(this.uploaded>=relayTime/2 && !this.bossCalled){
+        this.bossCalled=true;
+        this.warnings.push({x:1227,y:133,type:'cobrador',time:1.5});
+        recharge(p);recover(p,25);
+        v.hp=Math.min(v.maxHp,v.hp+35);
+        this.banner('SINAL INTERCEPTADO','O Cobrador encontrou a antena',2.3);
+        this.offer('checkpoint');return;
+      }
+      if(this.uploaded>=relayTime && this.bossCalled && this.boss && this.boss.hp<=0){
+        this.clearForExit('TRANSMISSÃO COMPLETA','A equipe de resgate chegou à saída');
+      }
+    }
+  }
+
   patrols(){
     if(this.delay>0 || this.enemies.length+this.warnings.length>=13)return;
     const choices=gates.filter(g=>distance(g,this.player)>284)
@@ -1280,14 +1472,18 @@ class Run {
     recharge(this.player);
     this.mode='playing';
     this.signal('mode','playing');
-    if(!this.online)this.banner('TÚNEL DO APAGÃO','Leve a célula até um dos três painéis',2.3);
-    else this.banner('PAINEL ATIVO','Retire outra célula na base',1.85);
+    if(this.stage===2){
+      if(!this.online)this.banner('TÚNEL DO APAGÃO','Leve a célula até um dos três painéis',2.3);
+      else this.banner('PAINEL ATIVO','Retire outra célula na base',1.85);
+    }else if(this.stage===3)this.banner('PÁTIO DE CARGAS','Fique perto do veículo e defenda-o',2.3);
+    else this.banner('ANTENA ZERO','Defenda o sinal dentro do círculo',2.3);
   }
   finishWave(){
     this.score+=this.wave*175;
     if(this.wave===lastWave){
       this.signal('audio','horn');
-      this.enterTunnel();
+      if(this.arcade)this.end(true);
+      else this.enterTunnel();
       return;
     }
     if(this.wave===1)this.offer('mod');
@@ -1524,11 +1720,11 @@ class Run {
   shoot(){
     const p=this.player, key=p.weapon, weapon=weapons[key];
     if(p.dash || p.cross || p.fire[key]>0)return;
-    p.fire[key]=weapon.cooldown/p.rate;
+    p.fire[key]=weapon.cooldown/(p.rate*(p.boost>0?1.65:1));
     p.flash=.1;
     this.signal('audio',key);
     const pose=weaponPose(p),a=pose.angle;
-    const damage=weapon.damage*p.power;
+    const damage=weapon.damage*p.power*(p.boost>0?1.6:1);
     if(key==='katana'){this.slash(p,damage);return}
     if(key==='leque'){this.scatter(pose,damage);return}
     if(key==='sismo'){this.launchOrb(pose,damage);return}
@@ -1552,13 +1748,13 @@ class Run {
     }
     // Cada disparo visita o mesmo alvo apenas uma vez, inclusive nas voltas.
     const seen=new Set();
-    const width=beamWidth(p),radius=Math.max(8,width/2);
+    const width=beamWidth(p)+(p.boost>0?24:0),radius=Math.max(8,width/2);
     const link=(from,to,secondary=false)=>{
       this.effect(key==='eco'?'line':'electric',from,key==='eco'?.115:.18,
         {end:{x:to.x,y:to.y},color:weapon.color,width:secondary?Math.max(7,width*.62):width});
     };
     let dx=Math.cos(a),dy=Math.sin(a),origin=pose;
-    let bounces=p.bounces,pierce=p.pierce,target=null;
+    let bounces=p.bounces,pierce=p.pierce+(p.boost>0?2:0),target=null;
     // Um segmento por superfície. Um pequeno avanço evita reencontrar a
     // face que acabou de refletir o raio. A borda tem normal vazia.
     for(let segment=0;segment<=p.bounces;segment++){
@@ -1615,7 +1811,9 @@ class Run {
   }
   moveEnemy(z,dt){
     const p=this.player, boss=z.type==='cobrador';
-    const target=this.signalTime>0?this.speaker:p;
+    const missionTarget=this.stage===3?this.transport:this.stage===4?this.relay:null;
+    const prioritize=missionTarget && (z.type==='brutamontes'||z.objectiveFocus||distance(z,missionTarget)<distance(z,p)*.8);
+    const target=this.signalTime>0?this.speaker:prioritize?missionTarget:p;
     const d=distance(z,target);
     const oldX=z.x,oldY=z.y;
     z.attack=Math.max(0,z.attack-dt);
@@ -1672,6 +1870,12 @@ class Run {
       z.walkX=dx/travel;z.walkY=dy/travel;
       z.gait=Math.min(1,z.gait+dt*10);
     }else z.gait=Math.max(0,z.gait-dt*9);
+    if(missionTarget && missionTarget.hitCD<=0 && z.stun<=0 && distance(missionTarget,z)<=missionTarget.r+z.r+4){
+      missionTarget.hp=Math.max(0,missionTarget.hp-(boss?16:types[z.type].damage*.72));
+      missionTarget.hitCD=.55;
+      this.effect('text',missionTarget,.5,{text:'DANO',color:'#ff8472'});
+      z.attack=.3;
+    }
     if(p.invulnerable>0 || z.stun>0 || distance(p,z)>p.r+z.r+1)return;
     const a=direction(z,p);
     z.attack=.3;
@@ -1711,7 +1915,8 @@ class Run {
     p.landing=Math.max(0,p.landing-dt);
     p.dashCD=Math.max(0,p.dashCD-dt);
     if(p.dashCD<1e-6)p.dashCD=0;
-    if(input.dash)this.startDash(p,input);
+    if(this.mode==='playing' && input.dash)this.skill(p,input);
+    this.tickSkill(dt);
     if(p.dash)this.dashStep(p,dt,input);
     else{
       const stride=p.speed*dt/Math.max(1,Math.hypot(input.x,input.y));
@@ -1725,16 +1930,17 @@ class Run {
     p.aimDist=distance(p,this.aim);
     if(this.mode==='exit'){
       if(distance(p,wayOut)<46){
-        this.end(true);
+        this.completeStage();
       }
       return;
     }
     this.signalTime=Math.max(0,this.signalTime-dt);
     if(this.stage===1)this.planArrivals();
-    else this.patrols();
+    else if(this.stage===2)this.patrols();
+    else this.missionPatrol();
     this.waveElapsed+=dt;
     if(this.stage===1)this.timer=Math.max(0,waveSeconds-this.waveElapsed);
-    else{
+    else if(this.stage===2){
       this.electricity();
       if(this.mode==='lose')return;
     }
@@ -1760,6 +1966,7 @@ class Run {
       }
     }
     if(this.stage===2)this.service(dt);
+    else if(this.stage>=3)this.missionObjective(dt);
     else if(this.timer===0 && !this.enemies.length && !this.warnings.length)this.finishWave();
   }
 }
@@ -1979,10 +2186,103 @@ function drawStations(run){
   }
 }
 
+
+function drawMissionFloor(stage,g=ground){
+  const yard=stage===3,rng=randomSequence(stage*917);
+  box(g,0,0,W,H,yard?'#2d2b29':'#191d35');
+  if(images.asfalto){
+    g.save();g.globalAlpha=yard?.6:.3;
+    for(let x=0;x<W;x+=420)for(let y=0;y<H;y+=420)g.drawImage(images.asfalto,x,y,420,420);
+    g.restore();
+  }
+  box(g,0,0,W,81,'#0a111a');box(g,0,650,W,70,'#0a111a');
+  for(let x=20;x<W;x+=32){
+    box(g,x,75,19,4,yard?'#b59655':'#7973b5');
+    box(g,x,651,19,4,yard?'#b59655':'#7973b5');
+  }
+  if(yard){
+    box(g,24,275,W-48,160,'#51443859');
+    for(const y of [282,426]){
+      line(g,24,y,W-24,y,'#bc985f',3);
+      for(let x=40;x<W-48;x+=94)box(g,x,y+7,43,3,'#8a673c');
+    }
+    for(let i=0;i<cargoRoute.length;i++){
+      const p=cargoRoute[i];ring(g,p.x,p.y,42,'#836b47',2);
+      label(g,'C'+(i+1),p.x,p.y+50,19,'#d1b481','center',true);
+    }
+    label(g,'PÁTIO DE CARGAS',640,105,26,'#a88d66');
+    for(const b of cargo.furniture){box(g,b.x-8,b.y-9,b.w+16,b.h+18,'#13171f99')}
+  }else{
+    for(let x=25;x<W;x+=50)line(g,x,84,x,648,'#40506d44',1);
+    for(let y=100;y<648;y+=50)line(g,25,y,1255,y,'#40506d44',1);
+    const c=antennaCore;
+    for(const r of [relayRadius+20,relayRadius,90])ring(g,c.x,c.y,r,'#7562ad65',r===relayRadius?5:2);
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8;
+      line(g,c.x+Math.cos(a)*172,c.y+Math.sin(a)*172,c.x+Math.cos(a)*300,c.y+Math.sin(a)*245,'#6861a260',4);
+    }
+    label(g,'ZONA DE COMUNICAÇÃO',640,103,26,'#a192e2');
+  }
+  for(let i=0;i<400;i++){const x=26+rng()*1228,y=85+rng()*560;box(g,x,y,3+rng()*13,1,yard?'#e5d4b71f':'#afa5f12a')}
+  const shade=g.createRadialGradient(640,355,210,640,355,720);
+  shade.addColorStop(0,'#00000000');shade.addColorStop(1,'#050710a0');g.fillStyle=shade;g.fillRect(0,0,W,H);
+}
+function objectiveBar(g,v,x,y,color){
+  box(g,x-33,y,66,8,'#0b1423');box(g,x-32,y+1,64*clamp(v.hp/v.maxHp,0,1),6,color);
+}
+function drawMissionObjective(run){
+  const g=ctx,t=run.elapsed;
+  if(run.stage===3){
+    const v=run.transport;
+    for(let i=0;i<cargoRoute.length;i++){
+      const c=cargoRoute[i];ring(g,c.x,c.y,37,i<run.cargoIndex?'#72e9af':i===run.cargoIndex?'#ffc66e':'#786c56',3);
+    }
+    ring(g,v.x,v.y,165,run.rally?'#ffcf7a99':'#ff805c77',2);
+    glow(g,v.x,v.y,60,'#e9b86250');
+    // Caminhão visto de cima, com rodas, caçamba, tampa e faróis.
+    for(const dx of [-27,22])for(const dy of [-21,21])box(g,v.x+dx-9,v.y+dy-5,18,10,'#090f15');
+    box(g,v.x-36,v.y-22,69,44,'#111820');box(g,v.x-34,v.y-19,43,38,'#927446');
+    box(g,v.x-30,v.y-15,35,30,'#c49c55');
+    for(let i=0;i<4;i++)box(g,v.x-30+i*9,v.y-15,3,30,'#544a36');
+    box(g,v.x+10,v.y-17,27,34,'#af824a');box(g,v.x+24,v.y-14,8,28,'#b6e4e5');
+    for(const dy of [-13,13]){box(g,v.x+34,v.y+dy-4,5,8,'#ffedb1');glow(g,v.x+39,v.y+dy,22,'#ffdb6666')}
+    objectiveBar(g,v,v.x,v.y-37,v.hp<80?'#ff7069':'#ffd16e');
+    label(g,run.mode==='exit'?'ENTREGUE':run.rally?(run.cargoHold>0?'REABASTECENDO':'ESCOLTANDO'):'APROXIME-SE',v.x,v.y+45,16,'#ffdfa6');
+  }else{
+    const v=run.relay,good=run.rally;
+    ring(g,v.x,v.y,relayRadius,good?'#a8a3ff':'#8b7cba88',3);
+    glow(g,v.x,v.y,102,good?'#ae84ff77':'#7b59d74a');
+    for(let i=0;i<3;i++)ring(g,v.x,v.y,30+(t*70+i*45)%relayRadius,'#b5a4ff77',2);
+    oval(g,v.x,v.y,29,17,'#07101c');box(g,v.x-25,v.y-18,50,35,'#35405c');
+    for(const dx of [-19,15])box(g,v.x+dx,v.y-15,4,28,'#b0a4fc');
+    line(g,v.x,v.y,v.x,v.y-65,'#bdc4e0',6);
+    oval(g,v.x,v.y-53,22,9,'#66738e');
+    glow(g,v.x,v.y-64,26,'#a994ffff');ring(g,v.x,v.y-64,8,'#e6dbff',3);
+    objectiveBar(g,v,v.x,v.y-85,v.hp<70?'#ff7069':'#d7abff');
+    label(g,run.mode==='exit'?'SINAL ENVIADO':good?'TRANSMITINDO':'FORA DO SINAL',v.x,v.y+35,17,'#e2d1ff');
+  }
+}
+function drawActiveSkill(run){
+  const g=ctx,p=run.player,t=run.turret;
+  if(p.boost>0){
+    ring(g,p.x,p.y,32+Math.sin(run.elapsed*13)*5,'#ffe59a',3);
+    glow(g,p.x,p.y,58,'#ffbc3977');
+    for(let i=0;i<4;i++){const a=run.elapsed*4+i*TAU/4;glint(g,p.x+Math.cos(a)*38,p.y+Math.sin(a)*29,6,'#fff2b4')}
+  }
+  if(t){
+    ring(g,t.x,t.y,365,'#5df2e42b',1);
+    oval(g,t.x,t.y+4,19,12,'#070f17');box(g,t.x-14,t.y-13,28,24,'#305767');
+    box(g,t.x-10,t.y-10,20,18,'#73c4b8');
+    g.save();g.translate(t.x,t.y-5);g.rotate(t.angle);box(g,0,-7,26,14,'#0c2533');box(g,16,-4,16,8,'#8bfbea');g.restore();
+    box(g,t.x-16,t.y+19,32,3,'#183541');box(g,t.x-16,t.y+19,32*t.life/techniques.raul.duration,3,'#5df2e4');
+  }
+}
+
 let groundReady=false;
 function drawGround(stage){
   groundReady=stage;
   if(stage===2){drawTunnelFloor();return}
+  if(stage>=3){drawMissionFloor(stage);return}
   const g=ground, rng=randomSequence(1957);
   g.imageSmoothingEnabled=false;
   box(g,0,0,W,H,'#172533');
@@ -2096,6 +2396,19 @@ function drawGround(stage){
 }
 function drawFurniture(b,run){
   const g=ctx;
+  if(b.name==='container'||b.name==='servidor'){
+    const yellow=b.name==='container',color=yellow?'#986245':'#465674';
+    g.save();const inside=u=>u.x>b.x-10&&u.x<b.x+b.w+10&&u.y>b.y-25&&u.y<b.y+b.h;
+    if([run.player,...run.enemies].some(inside))g.globalAlpha=.45;
+    box(g,b.x-5,b.y+10,b.w+14,b.h+9,'#060a1266');box(g,b.x,b.y,b.w,b.h,'#111d29');
+    box(g,b.x+3,b.y+3,b.w-6,b.h-6,color);
+    for(let x=b.x+9;x<b.x+b.w-6;x+=yellow?16:27){
+      box(g,x,b.y+8,3,b.h-16,'#111d2977');
+      if(!yellow){box(g,x+5,b.y+13,11,4,'#a8a0ff');box(g,x+5,b.y+b.h-19,11,4,'#57efd9')}
+    }
+    box(g,b.x,b.y+b.h-9,b.w,9,'#151e2b');
+    label(g,yellow?'CARGA':'COM',b.x+b.w/2,b.y+b.h/2,20,yellow?'#dcbc90':'#b0a5f3');g.restore();return;
+  }
   let h=b.h+28,w=b.w+5;
   if(b.name==='portao'){w=166;h=92}
   if(b.name==='bobina'){w=65;h=105}
@@ -2700,7 +3013,7 @@ function drawExit(run){
     const top=y+(run.elapsed*46%14)+i*14-16;
     line(g,x-12,top,x,top-8,amber,4);line(g,x+12,top,x,top-8,amber,4);
   }
-  box(g,x-53,y+47,106,29,ink);label(g,run.stage===2?'SAÍDA':'EMBARQUE',x,y+61,20,amber);
+  box(g,x-53,y+47,106,29,ink);label(g,run.stage>=2?'SAÍDA':'EMBARQUE',x,y+61,20,amber);
 }
 function panelBar(x,y,w,h){
   box(ctx,x,y,w,h,'#09131fee');box(ctx,x,y+h-2,w,2,'#314553');
@@ -2736,6 +3049,15 @@ function drawHUD(run){
     if(current){
       box(g,605,49,206,4,'#24364b');box(g,605,49,206*current.charge/panelTime,4,aqua);
     }
+  }else if(run.stage>=3){
+    const cargo=run.stage===3,v=cargo?run.transport:run.relay;
+    const ratio=cargo?run.cargoIndex/cargoRoute.length:run.uploaded/relayTime;
+    const task=run.mode==='exit'?'ALCANCE A SAÍDA':cargo?(run.rally?(run.cargoHold>0?'REABASTECENDO':'ESCOLTANDO'):'FIQUE PERTO DO VEÍCULO'):
+      run.uploaded>=relayTime?'DERROTE O COBRADOR':run.rally?'TRANSMITINDO':'ENTRE NO CÍRCULO';
+    label(g,cargo?'CARGA':'ANTENA',438,27,23,cargo?'#f6be64':'#caa7ff');
+    box(g,394,45,125,7,'#344454');box(g,394,45,125*clamp(v.hp/v.maxHp,0,1),7,v.hp<70?'#ff7069':'#71e8b3');
+    label(g,task,548,30,21,white,'left');
+    box(g,548,45,302,6,'#344454');box(g,548,45,302*ratio,6,cargo?'#f6be64':'#caa7ff');
   }else{
     label(g,'ONDA',552,29,22,'#b3cbd6');
     label(g,number(run.wave)+' / '+number(lastWave),636,29,28,amber);
@@ -2773,7 +3095,7 @@ function drawHUD(run){
       label(g,key,x-4,693,20,key==='E'?horn:dim);
       label(g,name,x+22,693,20,white,'left');
     }
-  }else if(!isBlade(p))label(g,'SIRENE / PULSO',slots[2],693,20,white);
+  }
   if(isBlade(p)){
     const x=touchMode?slots[2]-68:753;
     const ready=p.dashCD===0,primed=p.landing>0 || !!p.dash;
@@ -2783,6 +3105,19 @@ function drawHUD(run){
     label(g,name,x+35,690,20,color,'left');
     box(g,x+35,704,86,4,'#402a4c');
     box(g,x+35,704,86*(primed?1:1-p.dashCD/blink.cooldown),4,color);
+  }
+
+
+  if(!isBlade(p)){
+    const skill=techniqueFor(p),x=touchMode?slots[2]-72:753;
+    const active=p.boost>0 || !!run.turret;
+    const color=active?'#fff2bd':specialReady(p)?skill.color:'#91a3b5';
+    mark(g,skill.icon,x,681,24,color);
+    const name=active?skill.short:touchMode?skill.short:'ESPAÇO';
+    label(g,name,x+32,690,18,color,'left');
+    box(g,x+32,704,88,4,'#30404f');
+    const activeRatio=p.boost>0?p.boost/skill.duration:run.turret?run.turret.life/skill.duration:0;
+    box(g,x+32,704,88*(active?activeRatio:specialRatio(p)),4,color);
   }
 
   if(!touchMode && (p.weapon==='eco'||p.weapon==='faisca')){
@@ -2828,6 +3163,8 @@ function drawGame(run){
   if(groundReady!==run.stage)drawGround(run.stage);
   g.drawImage(floor,0,0);
   if(run.stage===2)drawStations(run);
+  if(run.stage>=3)drawMissionObjective(run);
+  drawActiveSkill(run);
   for(const w of run.warnings)drawWarning(w,run);
   if(run.mode==='exit')drawExit(run);
   for(const item of run.packs){
@@ -2880,7 +3217,7 @@ function resize(){
 function drawRain(seconds,playing){
   const w=weather.width,h=weather.height;
   sky.clearRect(0,0,w,h);
-  if(!rainOn || (playing && run?.stage===2))return;
+  if(!rainOn || (playing && (run?.stage===2 || run?.stage===4)))return;
   const count=playing?126:280;
   sky.strokeStyle='#9ddfeb';
   for(let layer=0;layer<4;layer++){
@@ -2987,6 +3324,7 @@ function screen(name){
   $('panel').scrollTop=0;
   if(!$('overlay').hidden)fadePanel(true);
   if(name==='home')fadePanel(true,null,true);
+  if(run && name==='game')loadArena(run.stage);
   if(run && name!=='game')drawGame(run);
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
   $('notice').style.display='none';
@@ -3031,11 +3369,13 @@ const attributes=[
 ];
 function selectSurvivor(i,focus=false){
   if(!picker)return;
-  const {cards,play}=picker;
+  const {cards,play,tip}=picker;
   const index=(i+cards.length)%cards.length;
   picker.index=index;
   cards.forEach(({card},n)=>card.setAttribute('aria-pressed',String(n===index)));
   play.replaceChildren(icon('start'),document.createTextNode('Jogar com '+survivors[index].name));
+  tip.textContent=techniqueFor(cards[index].model).text;
+  tip.style.color=survivors[index].color;
   if(focus){
     const selected=cards[index].card;
     selected.focus({preventScroll:true});
@@ -3048,15 +3388,39 @@ function confirmSurvivor(){
   saveSetting('hero',id);
   start(picker.shortcut,id);
 }
+
+function showArcade(){
+  run=null;screen('arcade');$('panel').className='arcade';
+  heading('Modo Arcade');node('p','Escolha uma fase. Jogue com qualquer sobrevivente e tente superar seu recorde.');
+  const list=node('div',null,'arcadeList');
+  Object.entries(missions).forEach(([id,m])=>{
+    const card=button('',()=>showRoster(Number(id)),'mapCard',null,list);
+    const art=node('canvas',null,'',card);art.width=320;art.height=120;
+    const g=art.getContext('2d');
+    g.fillStyle='#0d1925';g.fillRect(0,0,320,120);
+    const sx=320/W,sy=120/(bounds.bottom-bounds.top),px=x=>x*sx,py=y=>(y-bounds.top)*sy;
+    g.save();g.strokeStyle=m.color+'45';g.lineWidth=1;
+    for(let x=0;x<320;x+=24){g.beginPath();g.moveTo(x,0);g.lineTo(x,120);g.stroke()}
+    m.map.furniture.forEach(b=>{g.fillStyle=m.color+'65';g.fillRect(px(b.x),py(b.y),px(b.w),b.h*sy);g.strokeRect(px(b.x),py(b.y),px(b.w),b.h*sy)});
+    const targets=Number(id)===2?panels:Number(id)===3?cargoRoute:Number(id)===4?[antennaCore]:[m.map.wayOut];
+    targets.forEach(q=>{g.strokeStyle=m.color;g.beginPath();g.arc(px(q.x),py(q.y),7,0,TAU);g.stroke()});
+    g.fillStyle=m.color;g.font='bold 15px monospace';g.fillText('FASE '+id,10,18);g.restore();
+    node('strong',m.name,'',card);node('span',m.desc,'',card);
+    const record=readSetting('arcade-'+id,0);
+    if(record)node('span','Recorde: '+number(record,6),'',card);
+  });
+  button('Voltar ao menu',goHome,'big');
+}
+
 function showRoster(shortcut=false){
   run=null;
   screen('roster');
   const panel=$('panel');
   panel.className='roster';
   const head=node('div',null,'crewHead');
-  node('div',shortcut?'FASE 02  /  TÚNEL DO APAGÃO':'CAMPANHA  /  PLATAFORMA 13','crewKicker',head);
+  node('div',shortcut?'ARCADE / '+missions[shortcut].name.toUpperCase():'CAMPANHA  /  PLATAFORMA 13','crewKicker',head);
   node('h2','Escolha seu personagem','',head).id='title';
-  const back=button('',goHome,'square close','close');
+  const back=button('',shortcut?showArcade:goHome,'square close','close');
   back.setAttribute('aria-label','Voltar ao menu');
   back.title='Voltar ao menu (Esc)';
   const list=node('div',null,'crewList');
@@ -3080,6 +3444,7 @@ function showRoster(shortcut=false){
     node('strong',hero.name,'',bio);
     node('span',hero.role,'crewRole',bio);
     node('span',hero.trait||'Eco','crewTrait',bio);
+    card.title=(techniques[hero.id]?.text||'');
     const preview=node('canvas',null,'crewAvatar',bio);
     preview.width=164;preview.height=178;
     preview.setAttribute('aria-hidden','true');
@@ -3100,6 +3465,7 @@ function showRoster(shortcut=false){
     Object.assign(model,{x:0,y:0,angle:-.12,aimDist:300});
     return {card,model,g:preview.getContext('2d')};
   });
+  const tip=node('p','','skillTip');
   const footer=node('div',null,'crewFoot');
   if(!touchMode){
     const keys=node('div',null,'crewKeys',footer);
@@ -3107,7 +3473,7 @@ function showRoster(shortcut=false){
     node('kbd','Enter',null,keys);node('span','Jogar','',keys);
   }
   const play=button('',confirmSurvivor,'big primary',null,footer);
-  picker={shortcut,cards,index:0,play,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
+  picker={shortcut,cards,index:0,play,tip,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
   const last=readSetting('hero','');
   selectSurvivor(Math.max(0,survivors.findIndex(h=>h.id===last)));
   previewCrew(performance.now());
@@ -3166,9 +3532,9 @@ function start(shortcut,heroId){
     if(event==='audio')audio.play(value);
     if(event==='mode')setMode(value);
   };
-  if(shortcut===true){
-    run.enterTunnel(true);
-    return;
+  if(shortcut){
+    run.arcade=true;
+    if(shortcut>1){run.enterMission(shortcut,true);return}
   }
   audio.play('wave');
   screen('game');
@@ -3178,7 +3544,7 @@ function pause(){
   if(page!=='game')return;
   screen('pause');
   $('panel').className='small';
-  node('div',run.player.hero.name+'  ·  '+(run.stage===2?'FASE 2 · '+run.online+'/3 PAINÉIS':'FASE 1 · ONDA '+number(run.wave)+' / '+number(lastWave)),'eyebrow');
+  node('div',run.player.hero.name+'  ·  '+('FASE '+run.stage+' · '+missions[run.stage].name.toUpperCase()),'eyebrow');
   heading('Jogo pausado');
   button('Continuar',()=>screen('game'),'big primary','start');
   button('Como jogar',showHelp,'big','pad');
@@ -3277,7 +3643,7 @@ function showNinaMoves(help){
   function reset(){
     demo=new Run(()=>{},randomSequence(13),'nina');
     // O corredor central usado na demonstração está livre em ambos os mapas.
-    if(run?.stage===2)loadArena(2);
+    loadArena(1);
     demo.delay=99;demo.player.x=504;demo.aim={x:1104,y:353};
     demo.spawn('brutamontes',{x:668,y:353});
     Object.assign(demo.enemies[0],{hp:330,maxHp:330,speed:23,face:-1});
@@ -3290,6 +3656,7 @@ function showNinaMoves(help){
       Object.assign(demo.boss,{countdown:.41,heading:Math.PI,state:'tell',face:-1});
       demo.spawn('brutamontes',{x:852,y:353});
     }
+    loadArena(1);
     demo.tick(1/60,{x:tick>=20 && tick<38?1:0,y:0,
       shoot:(tick>=40 && tick<=84)||tick===138,dash:tick===132});
   }
@@ -3329,16 +3696,18 @@ function showHelp(){
     goBack.hidden=n===3 && !run;
     if(n===3)showNinaMoves(help);
     else if(n===0){
-      node('p','Lia usa o raio Eco. Raul tem sirenes extras. Com Nina, segure o ataque para encadear três cortes de katana. O dash segue o movimento ou a mira se ela estiver parada. Nina se esquiva e corta quem atravessar. Ataque durante o dash ou logo ao chegar para finalizar em X.','',help);
+      node('p','Lia usa Frequência Fantasma para amplificar e acelerar disparos. Raul instala uma torreta automática e tem sirenes extras. Com Nina, segure o ataque para encadear três cortes de katana. O dash segue o movimento ou a mira se ela estiver parada. Nina se esquiva e corta quem atravessar. Ataque durante o dash ou logo ao chegar para finalizar em X.','',help);
       node('p','Fase 1 • Rodoviária. Sobreviva a cinco ondas. Cada uma dura 25 segundos mais o tempo para limpar a arena. Ao derrotar o Cobrador e o restante da última horda, você segue direto ao túnel.','',help);
       node('p','Após a segunda onda, escolha Grave, Faísca, Leque ou Sismo. Nina escolhe uma técnica de katana. Os raios de Eco e Faísca podem ricochetear em obstáculos internos e param nas bordas.','',help);
       node('p','Fase 2 • Túnel do Apagão. Leve uma célula até A, B ou C. Fique no círculo por 4 segundos, mesmo atirando. Volte à base para buscar outra célula. Ligue os três painéis para abrir o portão.','',help);
+      node('p','Fase 3 • Pátio de Cargas. Escolte o veículo, permanecendo dentro do círculo. Defenda a carga: se ela for destruída, a missão falha.','',help);
+      node('p','Fase 4 • Antena Zero. Fique na zona da antena para transmitir o sinal. Proteja a antena dos infectados e derrote o Cobrador antes de fugir. No Arcade, escolha qualquer uma das quatro fases.','',help);
       node('p','As grades piscam antes de dar choque em você e nos infectados. Desligue a grade ligando o painel da mesma letra. Use a sirene para distrair a horda e o pulso para afastá-la.','',help);
     } else if(n===1){
       const binds=touchMode?[
-        ['Esquerda','Arraste para se mover'],['Direita','Arraste para mirar e atacar'],['Toque direito','Ataque com mira automática'],['Sirene','Atrair a horda para a sirene da mira'],['Pulso','Afastar infectados'],['Dash','Nina • Botão rosa para o Corte Relâmpago'],['Troca','Alternar entre as armas disponíveis']
+        ['Esquerda','Arraste para se mover'],['Direita','Arraste para mirar e atacar'],['Toque direito','Ataque com mira automática'],['Sirene','Atrair a horda para a sirene da mira'],['Pulso','Afastar infectados'],['Especial','Habilidade única de cada sobrevivente'],['Troca','Alternar entre as armas disponíveis']
       ]:[
-        ['W A S D','Mover personagem'],['Mouse','Mirar e segurar o botão esquerdo para atacar'],['Espaço Shift','Nina • Corte Relâmpago e esquiva'],['E','Acionar a sirene mais próxima da mira'],['Q','Empurrar os inimigos ao redor'],['1 2','Alternar entre as armas disponíveis'],['Esc','Pausar ou continuar'],['M F','Som e tela cheia']
+        ['W A S D','Mover personagem'],['Mouse','Mirar e segurar o botão esquerdo para atacar'],['Espaço Shift','Ativar a habilidade única do personagem'],['E','Acionar a sirene mais próxima da mira'],['Q','Empurrar os inimigos ao redor'],['1 2','Alternar entre as armas disponíveis'],['Esc','Pausar ou continuar'],['M F','Som e tela cheia']
       ];
       for(const [binding,description] of binds){
         const row=node('div',null,'row',help), col=node('div',null,'',row);
@@ -3373,12 +3742,15 @@ function choicePanel(){
   const entry=reason==='arrival',special=reason==='weapon',style=reason==='style';
   const blade=isBlade(p);
   if(special)$('panel').classList.add('armory');
-  const eyebrow=entry?'FASE 2  •  '+(run.direct?'ACESSO DIRETO':'A RODOVIÁRIA FICOU PARA TRÁS'):
+  const eyebrow=entry?'FASE '+run.stage+'  •  '+(run.arcade?'ARCADE':'CAMPANHA'):reason==='checkpoint'?'MISSÃO ATUAL  •  PONTO DE CONTROLE':
     reason==='panel'?'TÚNEL  •  '+run.online+' DE 3 PAINÉIS ATIVOS':'Onda '+number(run.wave)+' concluída';
   node('div',eyebrow,'eyebrow');
-  heading(entry?'Túnel do Apagão':special?'Escolha a arma especial':style?'Escolha uma técnica':
+  heading(entry?missions[run.stage].name:special?'Escolha a arma especial':style?'Escolha uma técnica':
     reason==='mod'?(blade?'Melhore a katana':'Melhore o raio'):'Escolha uma melhoria');
-  const message=entry?'Leve uma célula por vez da base aos painéis A, B e C. Fique 4 segundos em cada círculo para desligar a grade e abrir o portão.':
+  const message=entry?(run.stage===2?'Leve uma célula por vez da base aos painéis A, B e C. Fique 4 segundos em cada círculo para desligar a grade e abrir o portão.':
+    run.stage===3?'Acompanhe o veículo dentro do círculo e proteja a carga até o portão. Os pontos de controle restauram parte da vida e as baterias.':
+      'Fique no círculo para completar a transmissão. A antena sofre dano dos inimigos; derrote o Cobrador e aguarde o sinal completo.'):
+    reason==='checkpoint'?'Ponto de controle: vida e baterias recuperadas. Escolha uma melhoria antes de continuar.':
     special?'Você mantém o Eco. Alterne as armas '+(touchMode?'pelo botão de troca.':'com as teclas 1 e 2.'):
     style?'Segure o ataque para combinar três cortes. Escolha o efeito do último golpe.':
     reason==='panel'?'Grade desligada. Você recuperou vida e recarregou as baterias. Volte à base para pegar outra célula.':
@@ -3405,27 +3777,30 @@ function choicePanel(){
   if(entry && run.direct)button('Voltar ao menu',goHome,'returnLink');
 }
 function replay(){
-  if(run.stage===2 && run.mode==='lose')run.resetTunnel();
+  if(run.mode==='lose' && run.stage>=2){if(run.stage===2)run.resetTunnel();else run.resetMission();}
+  else if(run.arcade)showRoster(run.stage);
   else showRoster();
 }
 function endPanel(won){
-  const oldBest=best;
-  best=Math.max(run.score,best);
-  saveSetting('best',best);
+  const key=run.arcade?'arcade-'+run.stage:'best';
+  const oldBest=readSetting(key,0);
+  const nextBest=Math.max(run.score,oldBest);
+  saveSetting(key,nextBest);
+  if(!run.arcade)best=nextBest;
   screen('end');
   $('panel').className='small';
   node('div',won?'Santa Bruma • Plataforma 13':'Plataforma 13','eyebrow');
-  heading(won?'Resgate concluído':'Fim de jogo');
-  node('p',won?'O portão se abriu. O ônibus atravessou o túnel e deixou Santa Bruma ao amanhecer.':
-    run.stage===2?run.player.hero.name+' caiu no túnel. Você pode retomar do início da fase com o mesmo equipamento.':
+  heading(won?(run.arcade?'Fase concluída':'Resgate concluído'):'Fim de jogo');
+  node('p',won?(run.arcade?'Missão concluída em '+missions[run.stage].name+'.':'O sinal chegou à equipe de resgate. Os sobreviventes deixaram Santa Bruma ao amanhecer.'):
+    run.stage>=2?'A missão falhou em '+missions[run.stage].name+'. Você pode repetir a fase com o mesmo equipamento.':
     'A horda alcançou '+run.player.hero.name+' na onda '+number(run.wave)+'.');
   const block=node('div',null,'summary');
-  for(const [text,value] of [['Pontos',number(run.score,6)],['Abates',run.kills],run.stage===2?['Painéis',run.online+'/3']:['Onda',number(run.wave)]]){
+  for(const [text,value] of [['Pontos',number(run.score,6)],['Abates',run.kills],run.stage===2?['Painéis',run.online+'/3']:run.stage===3?['Pontos de controle',run.cargoIndex+'/4']:run.stage===4?['Sinal',Math.floor(run.uploaded/relayTime*100)+'%']:['Onda',number(run.wave)]]){
     const column=node('div',text,'',block);
     node('b',String(value),'',column);
   }
   if(run.score>oldBest)node('div','Novo recorde','eyebrow');
-  button(!won && run.stage===2?'Repetir fase 2':'Jogar de novo',replay,'big primary','start');
+  button(!won && run.stage>=2?'Repetir fase '+run.stage:'Jogar de novo',replay,'big primary','start');
   button('Menu inicial',goHome);
 }
 function updateSound(){
@@ -3482,7 +3857,7 @@ function bindControls(){
     if(page==='home' && gate==='play')fadePanel(false,action,true);
   }
   $('start').onclick=()=>homeChoice(()=>showRoster());
-  $('tunnel').onclick=()=>homeChoice(()=>showRoster(true));
+  $('tunnel').onclick=()=>homeChoice(showArcade);
   $('guide').onclick=()=>homeChoice(showHelp);
   $('settings').onclick=()=>homeChoice(settingsPanel);
   $('sound').onclick=toggleSound;
@@ -3533,7 +3908,7 @@ function bindControls(){
       const i=all.indexOf(document.activeElement);
       all[(i+(e.shiftKey?-1:1)+all.length)%all.length]?.focus();e.preventDefault();return;
     }
-    if(page==='game' && ['Space','ShiftLeft','ShiftRight'].includes(e.code) && isBlade(run.player)){
+    if(page==='game' && ['Space','ShiftLeft','ShiftRight'].includes(e.code)){
       e.preventDefault();
       if(!e.repeat)dashRequested=true;
       return;
@@ -3541,7 +3916,8 @@ function bindControls(){
     if(e.repeat)return;
     audio.unlock();
     if(e.code==='Escape'){
-      if(page==='roster')dismiss(goHome);
+      if(page==='roster')dismiss(picker?.shortcut?showArcade:goHome);
+      else if(page==='arcade')dismiss(goHome);
       else if(page==='game')pause();
       else if(page==='pause'||page==='quit')dismiss(()=>screen('game'));
       else if(['help','settings'].includes(page))dismiss(back);
@@ -3574,8 +3950,15 @@ function readInput(){
   shotRequested=false;
   if(touchMode){
     $('touchW').hidden=!run.player.special;
-    $('touchDash').hidden=!isBlade(run.player);
-    $('touchDash').disabled=run.player.dashCD>0;
+    $('touchDash').hidden=false;
+    const skill=techniqueFor(run.player),special=$('touchDash');
+    special.disabled=!specialReady(run.player);
+    if(special.dataset.skill!==run.player.hero.id){
+      special.dataset.skill=run.player.hero.id;
+      special.setAttribute('aria-label',skill.name);special.title=skill.name;
+      special.style.setProperty('--special',skill.color);
+      special.replaceChildren(icon(skill.icon));
+    }
     $('touchQ').disabled=run.player.charges<=0;
     $('touchE').disabled=hornCharges(run.player)<=0;
     if(sticks.aim.id!==null){

@@ -1,4 +1,4 @@
-PLATAFORMA 13  •  VERSÃO 5
+PLATAFORMA 13  •  VERSÃO 6
 Santa Bruma, 3h17 da manhã
 
 COMO JOGAR OFFLINE
@@ -28,14 +28,18 @@ PERSONAGENS
 LIA  •  Técnica de som
 Começa com o Eco. Mantém a precisão de longe e combina melhorias do raio
 com uma arma especial escolhida ao fim da segunda onda.
+FREQUÊNCIA FANTASMA: aumenta dano e cadência por 4,5 segundos.
+Eco e Faísca ganham feixe mais largo e perfuração extra.
 
 RAUL  •  Mecânico
 Resistente, com passo mais lento. Carrega duas ativações extras da sirene.
+TORRETA DE SUCATA: posiciona uma torreta automática por 9 segundos.
+Ela mira em infectados visíveis próximos, enquanto Raul luta normalmente.
 As cargas amarelas servem apenas para a sirene e são gastas primeiro.
 As cargas azuis podem acionar a sirene ou o pulso. Usar o pulso não consome
 as cargas amarelas. Os ícones na parte inferior mostram quantos usos de
 cada ação ainda estão disponíveis. A bateria recarrega ao iniciar cada onda,
-ao entrar no túnel e quando você liga um painel.
+ao entrar em uma nova fase e nos pontos de controle.
 
 NINA  •  Mensageira
 Tem a maior reserva de vida da equipe. Luta de perto com uma katana.
@@ -72,7 +76,7 @@ CONTROLES
 WASD ou setas       Andar
 Mouse               Mirar em qualquer direção
 Botão esquerdo      Segurar para atacar
-Espaço ou Shift     Dash da Nina. Ataque durante ou logo após para o X
+Espaço ou Shift     Habilidade única (Nina: ataque durante/ao fim para o X)
 E                   Ativar a sirene mais próxima da mira
 Q                   Soltar o pulso de defesa
 1 e 2               Alternar entre Eco e a arma especial de Lia ou Raul
@@ -127,9 +131,32 @@ antes da descarga e também atingem os infectados. Cada painel ligado
 desativa sua grade. Ative todos em qualquer ordem e saia pelo portão
 iluminado no canto superior direito.
 
-Se cair no túnel, use REPETIR FASE 2 para voltar ao começo dessa fase.
-O atalho FASE 2 no menu inicial oferece uma partida independente no túnel.
-Lia e Raul recebem Eco e Faísca. Nina recebe a katana com Flor de aço.
+Após sair pelo portão, a campanha segue para o pátio.
+
+FASE 3  •  PÁTIO DE CARGAS
+
+Escolte o veículo de suprimentos até o portão. Ele avança somente quando
+você estiver próximo, dentro do círculo de escolta. Defenda sua carga:
+ela também pode sofrer dano, e se for destruída a missão falha.
+Os quatro pontos de controle repõem vida e baterias. O veículo faz uma
+breve pausa para reabastecimento. Ao entregar a carga, alcance a saída.
+
+FASE 4  •  ANTENA ZERO
+
+Proteja a antena contra os infectados. Entre na zona marcada para
+transmitir o sinal de resgate. A transmissão pausa fora da zona.
+Na metade, chega o Cobrador. Derrote-o e conclua a transmissão
+para abrir a saída. Se a antena for destruída, a missão falha.
+
+MODO ARCADE
+
+No menu, escolha MODO ARCADE e selecione uma das quatro fases e um
+personagem. Todas as fases estão disponíveis desde o início. A fase
+termina separadamente e salva seu próprio recorde. Os acessos às fases
+2, 3 e 4 trazem equipamento apropriado à missão.
+Na campanha, o personagem, as armas, as melhorias e os pontos passam
+para a próxima fase. Ao perder em uma fase 2–4, é possível reiniciar
+o checkpoint inicial da fase com o equipamento que possuía na entrada.
 
 PARA EDITAR
 
@@ -157,6 +184,8 @@ O código do inicializador está em windows/iniciar.c. Com Node.js instalado,
 execute os testes de simulação na pasta do jogo
 
     node testes.js
+    node testes-missoes.js
 
 Python e Node.js são necessários apenas para as tarefas de desenvolvimento
 correspondentes. Para jogar, basta um navegador compatível.
+

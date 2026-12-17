@@ -32,6 +32,11 @@ def roster(folder, resources):
         for stat in ('hp', 'speed', 'damage'):
             if type(hero.get(stat)) is not int or not 0 < hero[stat] <= 999:
                 raise ValueError(f'Use um inteiro positivo de até três algarismos em {stat} de {key}.')
+        if hero.get('primary', 'eco') not in ('eco', 'katana'):
+            raise ValueError(f'Arma inicial inválida para {key}.')
+        bonus = hero.get('hornBonus', 0)
+        if type(bonus) is not int or not 0 <= bonus <= 5:
+            raise ValueError(f'Confira as cargas extras de sirene de {key}.')
         if not 0.7 <= hero.get('build', 1) <= 1.35:
             raise ValueError(f'Ajuste a escala build de {key} para um valor entre 0.7 e 1.35.')
         for part in ('portrait', 'torso', 'arm', 'forearm'):

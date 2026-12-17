@@ -1,155 +1,145 @@
-PLATAFORMA 13
-Jogo de ação e sobrevivência em português do Brasil
-Versão 3 • Um jogador • Duas fases • HTML5, JavaScript e Canvas
+PLATAFORMA 13  •  VERSÃO 4
+Santa Bruma, 3h17 da manhã
 
-COMO ABRIR
+COMO JOGAR OFFLINE
 
-1. Extraia o conteúdo do ZIP para uma pasta.
-2. Abra index.html no Chrome, Edge ou Firefox atualizado.
-3. Selecione JOGAR ou pressione Enter para abrir a seleção de personagens.
-   FASE 2 · TÚNEL leva direto à segunda fase com Eco, Faísca, uma célula
-   e uma melhoria à escolha. COMO JOGAR traz os controles e os inimigos.
+Extraia o ZIP e abra index.html no Chrome, Edge ou Firefox.
+No Windows, você também pode abrir Plataforma-13.exe. Ele inicia o jogo
+no navegador padrão. Não requer instalação, servidor ou acesso à internet.
 
-4. Clique ou toque em um retrato. Confirme com JOGAR COM e o nome escolhido.
-   No teclado, use as setas ou as teclas 1, 2 e 3 para trocar e Enter para
-   começar. Esc volta ao menu. O jogo lembra a última escolha quando possível.
+O executável inclui a mesma versão do jogo. Se o index.html ao lado dele
+não existir ou for diferente, o programa usará a cópia embutida e guardará
+o HTML em %LOCALAPPDATA%\Plataforma 13. Não substitui seus arquivos.
+O executável não tem assinatura digital. Se preferir, use o HTML diretamente.
+O recorde e as configurações dependem do navegador e do endereço do jogo.
 
-ESCOLHA SEU PERSONAGEM
+INÍCIO RÁPIDO
 
-• Lia, técnica de som, tem 100 de vida, velocidade 218 e 100% de dano.
-• Raul, mecânico, tem 140 de vida, velocidade 178 e 90% de dano.
-• Nina, mensageira, tem 75 de vida, velocidade 265 e 110% de dano.
+Escolha JOGAR. Clique ou toque no retrato ou use as setas para selecionar
+um sobrevivente. Pressione Enter ou o botão JOGAR COM para confirmar.
+As barras de vida, velocidade e dano comparam o desempenho inicial.
 
-A velocidade é medida em pixels da arena por segundo. O dano compara a
-potência inicial das armas com a de Lia. Cada personagem tem seu limite de
-vida, inclusive ao coletar kits ou recuperar energia no túnel. A passada
-acompanha a velocidade e o sentido do movimento. Você pode andar de costas
-enquanto mira nos infectados.
+Durante as transições das telas de escolha, o jogo ignora cliques e teclas.
+Se você estava segurando o ataque, solte e pressione de novo quando as
+opções estiverem visíveis. O combate fica parado enquanto você decide.
 
-O jogo roda localmente. Os gráficos, as fontes e o código estão dentro de
-index.html. A trilha e os efeitos usam Web Audio. O som começa após o primeiro
-clique ou toque. O navegador guarda o recorde e as opções no armazenamento
-local quando disponível. Cada navegador e endereço mantém o seu próprio recorde.
+PERSONAGENS
 
-FASE 1 · RODOVIÁRIA
+LIA  •  Técnica de som
+Começa com o Eco. Mantém a precisão de longe e combina melhorias do raio
+com uma arma especial escolhida ao fim da segunda onda.
 
-Lia é técnica de som na rodoviária de Santa Bruma. O último ônibus de resgate
-está na plataforma 13. Sobreviva a 13 ondas, vença o Cobrador, elimine os
-infectados restantes e siga até a marca de embarque na porta do ônibus.
+RAUL  •  Mecânico
+Resistente, com passo mais lento. Carrega duas ativações extras da sirene.
+As cargas amarelas servem apenas para a sirene e são gastas primeiro.
+As cargas azuis podem acionar a sirene ou o pulso. Usar o pulso não consome
+as cargas amarelas. Os ícones na parte inferior mostram quantos usos de
+cada ação ainda estão disponíveis. A bateria recarrega ao iniciar cada onda,
+ao entrar no túnel e quando você liga um painel.
 
-Novos inimigos entram durante 35 segundos em cada onda. Observe os alertas
-vermelhos nas entradas. Quando o tempo acabar, elimine os que sobrarem.
-O contato com infectados reduz a vida. Pegue os kits verdes para recuperar
-até 15 pontos. A partida termina se a vida chegar a zero.
+NINA  •  Mensageira
+Tem a maior reserva de vida da equipe. Luta de perto com uma katana.
+O arco rosa indica o alcance do golpe. Mire e mantenha o ataque pressionado
+para encadear três cortes. O último é mais forte e cobre um arco maior.
+O indicador ao lado da arma mostra o avanço da sequência. O pulso continua
+disponível quando precisar abrir espaço.
 
-FASE 2 · TÚNEL DO APAGÃO
+Nina pode alongar a lâmina, ampliar o arco e reforçar a guarda. Após a
+segunda onda, escolha uma técnica para o último golpe de cada sequência.
 
-O ônibus parou no túnel. Você mantém o personagem, as melhorias, a arma
-especial, os abates e os pontos. Começa com vida cheia e uma célula de energia.
-O objetivo é ligar os três painéis e alcançar o portão no canto superior direito.
+• Flor de aço atinge também os inimigos atrás de Nina, em um giro completo.
+• Aparo protege Nina por um instante quando o golpe acerta.
+• Seiva recupera vida quando o golpe elimina um inimigo.
 
-• Escolha A, B ou C. Fique dentro do círculo por quatro segundos. Você pode
-  atirar e se mover dentro dele. Se sair, o painel guarda a carga parcial.
-• Cada painel consome uma célula. Volte ao círculo da base, à esquerda, para
-  pegar a próxima. A coleta é automática. A seta amarela indica um painel
-  próximo e a azul indica o caminho de volta à base.
-• Grades amarelas avisam que uma descarga se aproxima. As vermelhas dão
-  choque em você e nos infectados. Ligar um painel desliga a grade da mesma
-  letra, libera um pulso, recupera até 20 de vida e repõe as cargas de defesa.
-• Inimigos patrulham a área enquanto o portão está trancado. Ao ligar o
-  terceiro painel, vá até a saída iluminada para vencer.
-• Se perder, use REPETIR FASE 2. O equipamento e os pontos voltam ao estado
-  da entrada no túnel. Esse ponto de retorno dura enquanto a partida está
-  aberta. Voltar ao menu ou recarregar a página encerra a partida.
+CONTROLES
 
-CONTROLES NO COMPUTADOR
+WASD ou setas       Andar
+Mouse               Mirar em qualquer direção
+Botão esquerdo      Segurar para atacar
+E                   Ativar a sirene mais próxima da mira
+Q                   Soltar o pulso de defesa
+1 e 2               Alternar entre Eco e a arma especial de Lia ou Raul
+1 a 4               Escolher a carta correspondente quando disponível
+Esc                 Pausar, continuar ou voltar da seleção
+M e F               Alternar som e tela cheia
 
-W A S D ou setas     Mover personagem
-Mouse                Mirar
-Botão esquerdo       Segurar para disparar
-E                    Atrair a horda para o alto-falante indicado na mira
-Q                    Emitir um pulso que empurra os inimigos próximos
-1                    Selecionar Eco
-2                    Selecionar a arma especial quando disponível
-1, 2 ou 3            Escolher a opção correspondente na tela de melhorias
-Esc                  Pausar ou continuar
-M                    Ligar ou desligar o som
-F                    Alternar tela cheia quando o navegador permitir
+No celular, arraste o controle esquerdo para andar e o direito para mirar
+e atacar. Mantenha o toque no centro do controle direito para usar a mira
+automática. Toque nos ícones de sirene, pulso ou troca de arma para usá-los.
 
-TOQUE
+FASE 1  •  RODOVIÁRIA
 
-O modo horizontal dá mais espaço para enxergar a arena. Arraste o controle
-esquerdo para andar e o direito para mirar e disparar. Mantenha o dedo no
-centro do controle direito para disparar com mira automática. Os botões ao
-lado ativam o aviso, o pulso e a troca de arma.
+Sobreviva a cinco ondas. Cada onda dura 25 segundos, mais o tempo para
+eliminar os inimigos restantes. Os níveis de dificuldade correspondem às
+antigas ondas 1, 4, 6, 8 e 10. O ritmo de chegada, a resistência e a
+velocidade dos infectados acompanham essa progressão.
 
-ESTRATÉGIA
+A primeira onda traz os Arrastados. Os Disparados chegam na segunda e os
+Brutamontes na quarta. Na quinta, enfrente o Cobrador. Quando aparecer a
+faixa de investida, saia da frente ou use uma sirene para desviá-lo para
+uma pilastra. Aproveite o atordoamento para atacar.
 
-• Duas cargas de bateria por onda. O aviso e o pulso gastam uma carga cada.
-  Aponte para um dos três alto-falantes e use E para atrair a horda por quatro
-  segundos. Uma carga de reserva permite usar Q quando estiver cercado.
-• Eco tem energia ilimitada. Após a onda 2, escolha Grave, que empurra grupos
-  em cone, ou Faísca, uma descarga que salta entre até quatro alvos.
-  Use Eco enquanto a arma especial recarrega.
-• Escolha melhorias após as ondas 1, 4, 6, 8, 10 e 12 e ao ligar os dois
-  primeiros painéis do túnel. Abates rápidos multiplicam os pontos até 5 vezes.
-• O Arrastado cerca em grupo. O Disparado investe em linha reta. O Brutamontes
-  empurra você. Atraia a investida do Cobrador para uma pilastra com um aviso
-  e aproveite os segundos em que ele fica vulnerável.
+Ao terminar a quinta onda e limpar a arena, a campanha leva você
+automaticamente para o túnel. Seu personagem mantém o equipamento,
+a pontuação, os abates, as melhorias e a técnica escolhida. A vida é
+restaurada na entrada da segunda fase.
 
-MELHORIAS DE COMBATE
+ARMAS DE LIA E RAUL
 
-• Feixe largo aumenta a largura do raio de 8 para 38 e depois 68 pixels.
-  O aumento também vale para a área de acerto.
-• Ricochete permite até três reflexões em obstáculos internos ou saltos para
-  infectados próximos com linha de visão. O ângulo da superfície determina
-  o desvio. Nas quatro bordas do mapa o disparo sempre termina.
-• Perfuração atravessa mais dois alvos por nível, até quatro. Cada disparo
-  atinge o mesmo inimigo uma única vez, mesmo depois de voltar.
-• As três melhorias acima se combinam em Eco e Faísca. Grave usa uma onda
-  em cone. Os ícones na barra inferior mostram os níveis dos raios.
-• Sintonia vital recupera até 5 de vida a cada 6 abates.
-• Pulso de choque triplica o dano do pulso e aumenta a duração do
-  atordoamento dos infectados comuns.
+Eco      Raio rápido de longo alcance.
+Grave    Onda em cone de médio alcance. Empurra e atordoa grupos.
+Faísca   Descarga elétrica que salta entre alvos próximos.
+Leque    Rajada aberta. Aproxime-se para concentrar os tiros no mesmo alvo.
+Sismo    Uma esfera percorre a arena e explode no primeiro impacto.
+         Os obstáculos protegem quem está do outro lado.
 
-CONTEÚDO E EDIÇÃO
+Depois da primeira onda, escolha uma melhoria para o raio ou para a katana.
+Depois da segunda, escolha uma arma especial ou técnica. Após as duas ondas
+seguintes, escolha novas melhorias. Eco e Faísca aceitam Feixe largo,
+Ricochete e Perfuração. O raio ricocheteia em obstáculos internos e entre
+alvos. As bordas da arena absorvem o disparo.
 
-index.html     Jogo completo e código-fonte. Abra em um editor de texto.
-assets/        Sprites recortados, capa, textura, fontes e licenças das fontes.
-originais/     Ilustrações e folhas de sprites originais em PNG.
-LEIAME.txt     Este guia.
-README.md      Visão geral e link para a versão publicada.
-testes.js      Testes opcionais. Com Node.js, execute node testes.js.
+FASE 2  •  TÚNEL DO APAGÃO
 
-elenco.json    Cadastro dos personagens com os três atributos e seus sprites.
-atualizar_elenco.py   Utilitário opcional para incorporar mudanças no elenco.
+O ônibus parou. Leve a célula inicial a um dos painéis A, B ou C.
+Fique quatro segundos no círculo para ligá-lo. Você pode atacar enquanto
+espera. A carga parcial fica guardada se sair da área.
 
-AMPLIAR O ELENCO
+Volte à base para buscar a próxima célula. As grades elétricas avisam
+antes da descarga e também atingem os infectados. Cada painel ligado
+desativa sua grade. Ative todos em qualquer ordem e saia pelo portão
+iluminado no canto superior direito.
 
-1. Em elenco.json, duplique uma ficha dentro da lista. Separe as fichas com
-   vírgula. Informe um id novo em letras minúsculas, nome em name, profissão
-   em role e cor em color no formato #RRGGBB. Os números hp, speed e damage
-   controlam a vida, a velocidade e o percentual de dano das armas.
-2. Dentro de assets, inclua um retrato e sprites transparentes de tronco,
-   braço e antebraço em PNG ou WebP. Use nomes de arquivo únicos. Na ficha,
-   escreva esses nomes sem a extensão em portrait, torso, arm e forearm.
-   Use os sprites de Raul ou Nina como referência. Os braços apontam à direita.
-   O campo build ajusta a espessura dos membros. Comece com 1.
-3. Com Python 3, execute python atualizar_elenco.py na pasta extraída. O script
-   valida o cadastro e atualiza index.html. Abra o arquivo para testar.
-   Python só é usado na edição. Para jogar basta o navegador.
+Se cair no túnel, use REPETIR FASE 2 para voltar ao começo dessa fase.
+O atalho FASE 2 no menu inicial oferece uma partida independente no túnel.
+Lia e Raul recebem Eco e Faísca. Nina recebe a katana com Flor de aço.
 
-Os três personagens compartilham o quadril, as coxas, as canelas e as botas.
-A função legPose calcula joelhos e tornozelos. drawSurvivor e joint articulam
-os braços. weaponPose controla o recuo e a direção dos disparos.
+PARA EDITAR
 
-Para editar as mecânicas, busque “class Run” em index.html. As tabelas types,
-weapons e upgrades definem inimigos, equipamento e progressão. drawGame
-desenha a arena. Os dados de imagem e fonte ficam no fim do HTML, no bloco
-com id="files". Para alterar uma imagem, substitua o valor da chave de mesmo
-nome pelo novo arquivo em formato data URL. Os sprites têm desenhos geométricos
-de reserva em caso de falha ao carregar.
+O arquivo index.html contém o código HTML, CSS, JavaScript e os recursos
+de imagem e fonte. A pasta assets contém os sprites, as fontes e as licenças.
+A pasta originais reúne as ilustrações e as folhas de sprites.
 
-Para hospedar a versão jogável em um site estático, use index.html na raiz.
-As pastas assets e originais são as cópias para edição. A versão jogável
-pode ser distribuída apenas com o HTML.
+Para ampliar o elenco, duplique uma ficha em elenco.json, use um id único
+e ajuste o nome, a profissão, a cor e os parâmetros internos. Em trait,
+descreva a especialidade. primary aceita eco ou katana. hornBonus define
+as reservas exclusivas de sirene. Coloque as novas imagens em assets e
+informe os nomes sem extensão nos campos portrait, torso, arm e forearm.
+
+Execute com Python 3 na pasta do projeto
+
+    python atualizar_elenco.py
+
+Abra o index.html atualizado. Para incorporar outras mudanças no executável,
+gere uma nova versão com Python 3, GCC para x86 e GNU binutils com suporte
+a i386pe em Linux
+
+    python3 windows/gerar.py index.html Plataforma-13.exe
+
+O código do inicializador está em windows/iniciar.c. Com Node.js instalado,
+execute os testes de simulação na pasta do jogo
+
+    node testes.js
+
+Python e Node.js são necessários apenas para as tarefas de desenvolvimento
+correspondentes. Para jogar, basta um navegador compatível.

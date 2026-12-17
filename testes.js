@@ -10,8 +10,8 @@ const section=(a,b)=>{
 const source=section('const $ = id =>','function readSetting')+
   section('// Todas as distâncias','const canvas=');
 const api={};
-vm.runInNewContext(source+'\nObject.assign(globalThis,{Run,survivors,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop});',api);
-const {Run,survivors,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop}=api;
+vm.runInNewContext(source+'\nObject.assign(globalThis,{Run,survivors,weaponTimers,specialWeapons,weapons,waveLevels,waveSeconds,lastWave,bladeArc,hornCharges,isBlade,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop});',api);
+const {Run,survivors,weaponTimers,specialWeapons,weapons,waveLevels,waveSeconds,lastWave,bladeArc,hornCharges,isBlade,legPose,walkBob,randomSequence,upgrades,distance,inside,clearLine,routeTo,bounds,terminal,tunnel,gridState,panels,depot,weaponPose,rayStop}=api;
 const fresh=(seed=17)=>new Run(()=>{},randomSequence(seed));
 const dt=1/60;
 const idle={x:0,y:0,shoot:false};
@@ -32,7 +32,7 @@ const pick=(g,key)=>{
   g.choose(g.choices.indexOf(key));
   assert.equal(g.mode,'playing');
 };
-// Compare os números da interface com o desempenho real de cada sobrevivente.
+// Atributos internos, limites individuais e comportamento das armas.
 assert.equal(new Set(survivors.map(h=>h.id)).size,survivors.length);
 assert.deepEqual(JSON.parse(JSON.stringify(survivors)),JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'elenco.json'),'utf8')));
 for(const h of survivors){
@@ -58,10 +58,10 @@ for(const h of survivors){
   tick(g,20,{...idle,x:-1});
   assert.equal(p.gait,0);
   p.x=startX;
-  g.spawn('brutamontes',{x:800,y:p.y});
+  g.spawn('brutamontes',{x:isBlade(p)?671:800,y:p.y});
   const enemy=g.enemies[0],hp=enemy.hp;
   aim(g,880,p.y);
-  near(hp-enemy.hp,20*h.damage/100);
+  near(hp-enemy.hp,weapons[p.primary].damage*h.damage/100);
   p.hp=p.maxHp-7;
   g.packs.push({x:p.x,y:p.y,life:2});
   tick(g);
@@ -150,7 +150,7 @@ for(let level=0;level<3;level++){
   assert.equal(g.kills,6);
 }
 console.log('OK • bordas, reflexão, saltos, largura, perfuração, cura e pulso');
-for(const weapon of ['eco','grave','faisca']){
+for(const weapon of ['eco',...specialWeapons]){
   const p=fresh().player;
   for(let i=0;i<720;i++){
     p.weapon=weapon;
@@ -165,7 +165,7 @@ for(const weapon of ['eco','grave','faisca']){
     assert(stop.length>=0 && stop.end.x<=bounds.right+.001 && stop.end.y<=bounds.bottom+.001);
   }
 }
-console.log('OK • 2.160 direções com recuo e mira');
+console.log('OK • 3.600 direções com recuo e mira');
 {
   const g=fresh();
   g.enterTunnel(true);
@@ -203,20 +203,155 @@ console.log('OK • 2.160 direções com recuo e mira');
   assert.equal(g.mode,'lose');
 }
 console.log('OK • ativação parcial, célula, grade elétrica, derrota e reinício');
+// A campanha nunca exige andar até uma porta entre as fases.
+assert.deepEqual(Array.from(waveLevels),[1,4,6,8,10]);
+assert.equal(lastWave,5);
+assert(waveSeconds<35);
+{
+  const g=fresh();
+  for(let wave=1;wave<=5;wave++){
+    assert.equal(g.wave,wave);
+    assert.equal(g.timer,waveSeconds);
+    g.planArrivals();
+    if(wave===2)assert(g.warnings.some(w=>w.type==='disparado'));
+    if(wave===4)assert(g.warnings.some(w=>w.type==='brutamontes'));
+    assert.equal(g.warnings.some(w=>w.type==='cobrador'),wave===5);
+    g.warnings=[];g.waveElapsed=waveSeconds;
+    g.spawn('arrastado',{x:660,y:365});
+    if(wave===5){
+      assert.equal(g.enemies[0].hp,63);
+      assert(g.enemies[0].speed>=61+9*2.45);
+    }
+    tick(g);
+    assert.equal(g.stage,1);
+    g.enemies=[];tick(g);
+    assert.equal(g.mode,'choice');
+    if(wave===2)assert.deepEqual(Array.from(g.choices),['grave','faisca','leque','sismo']);
+    if(wave<5)pick(g,wave===2?'sismo':g.choices[0]);
+  }
+  assert.equal(g.stage,2);assert.equal(g.reason,'arrival');
+  assert.equal(g.player.special,'sismo');assert(g.carrying);
+  assert.equal(g.player.width,1);
+  assert.equal(g.player.maxHp,g.player.hp);
+}
+for(const h of survivors){
+  const g=new Run(()=>{},randomSequence(7),h.id);
+  const p=g.player;
+  const bonus=h.hornBonus||0;
+  assert.equal(hornCharges(p),2+bonus);
+  if(h.id==='raul')assert.equal(bonus,2);
+  if(['lia','nina'].includes(h.id))assert.equal(bonus,0);
+  for(let j=0;j<bonus;j++)g.use('horn');
+  assert.equal(p.charges,2);
+  g.use('pulse');g.use('pulse');
+  assert.equal(hornCharges(p),0);
+  g.nextWave();
+  assert.equal(hornCharges(p),2+bonus);
+  g.use('pulse');g.use('pulse');
+  g.signalTime=0;g.use('horn');
+  assert.equal(g.signalTime>0,bonus>0);
+  g.enterTunnel(true);
+  g.choose(0);
+  assert.equal(hornCharges(g.player),2+bonus);
+  for(let j=0;j<2+bonus;j++)g.use('horn');
+  Object.assign(g.player,panels[0]);g.service(5);
+  assert.equal(hornCharges(g.player),2+bonus);
+}
+// A katana só atinge o arco curto. O último golpe pode girar, defender ou curar.
+const nina=()=>new Run(()=>{},randomSequence(17),'nina');
+{
+  const g=nina(),p=g.player;
+  assert(p.maxHp>2*heroHp('lia') && p.maxHp>heroHp('raul'));
+  function heroHp(id){return survivors.find(h=>h.id===id).hp}
+  g.changeWeapon('eco');assert.equal(p.weapon,'katana');
+  for(const x of [675,775,558])g.spawn('arrastado',{x,y:p.y});
+  aim(g,920,p.y);
+  assert(g.enemies[0].hp<=0 && g.enemies[1].hp>0 && g.enemies[2].hp>0);
+  assert.equal(beams(g).length,0);
+  assert(g.effects.some(e=>e.kind==='cut'));
+  g.finishWave();pick(g,'edge');
+  g.finishWave();pick(g,'finisher');
+  assert(!p.special);
+  for(const reason of ['mod','upgrade','panel','arrival']){
+    g.offer(reason);
+    assert(g.choices.every(k=>!['width','bounce','pierce','faisca','grave','leque','sismo'].includes(k)));
+  }
+  g.enterTunnel();g.choose(0);
+  assert.equal(g.player.technique,'finisher');
+  g.resetTunnel();assert.equal(g.player.weapon,'katana');
+}
+for(const style of ['finisher','parry','harvest']){
+  const g=nina(),p=g.player;
+  upgrades[style].enable(p);
+  p.hp-=10;
+  g.spawn('arrastado',{x:p.x+(style==='finisher'?-60:60),y:p.y});
+  p.combo=2;p.comboTime=.5;
+  aim(g,1000,p.y);
+  assert.equal(p.combo,3);
+  assert.equal(g.kills,1);
+  if(style==='parry')assert(p.invulnerable>0);
+  if(style==='harvest')assert(p.hp>p.maxHp-10);
+}
+{
+  const g=fresh(),p=g.player;
+  p.weapon='grave';
+  g.spawn('brutamontes',{x:p.x+295,y:p.y+35});
+  g.spawn('brutamontes',{x:p.x+390,y:p.y});
+  aim(g,1200,p.y);
+  assert(g.enemies[0].hp===12 && g.enemies[0].stun>0 && g.enemies[0].x>p.x+295);
+  assert.equal(g.enemies[1].hp,156);
+  assert(p.fire.grave<.93);
+}
+{
+  const g=fresh(),p=g.player;
+  p.weapon='leque';
+  g.spawn('brutamontes',{x:672,y:353});
+  aim(g,1200,353);
+  assert(g.enemies[0].hp<=0);
+  assert.equal(g.effects.filter(e=>e.kind==='pellet').length,7);
+}
+{
+  const g=fresh(),p=g.player;
+  p.weapon='sismo';
+  for(const y of [353,410,500])g.spawn('arrastado',{x:802,y});
+  aim(g,1200,353);
+  assert.equal(g.kills,0);
+  for(let i=0;i<30;i++)g.flyOrbs(dt);
+  assert.equal(g.orbs.length,0);assert.equal(g.kills,2);
+  assert(g.effects.some(e=>e.kind==='blast'));
+}
+for(const key of ['grave','sismo','leque','katana']){
+  const g=key==='katana'?nina():fresh();
+  Object.assign(g.player,{weapon:key,x:534,y:240});
+  g.spawn('arrastado',{x:455,y:240});
+  aim(g,350,240);
+  for(let i=0;i<80;i++)g.flyOrbs(dt);
+  assert.equal(g.enemies[0].hp,36,'Obstáculo deve bloquear '+key);
+  assert.equal(g.orbs.length,0);
+}
+for(const type of ['arrastado','disparado','brutamontes','cobrador']){
+  const g=fresh();
+  g.spawn(type,{x:801,y:352});
+  const z=g.enemies[0],s=z.step;
+  tick(g,8);assert(z.gait>0 && z.step!==s);
+  const frozen=z.step;z.stun=1;tick(g,12);
+  assert(z.step===frozen && z.gait===0);
+}
+console.log('OK • dificuldade, passagem automática, sirenes, katana, armas e infectados');
 function campaign(seed,special,direct,order,heroId='lia'){
   const g=new Run(()=>{},randomSequence(seed),heroId);
   if(direct)g.enterTunnel(true);
   let stage2Time=0,seenBoss=false;
   for(let i=0;i<730*60 && !['win','lose'].includes(g.mode);i++){
     if(g.mode==='choice'){
-      const priority=[special,'heal','power','rate','drain','pierce','width','bounce','charge'];
+      const priority=[special,'finisher','edge','guard','sweep','heal','power','rate','drain','pierce','width','bounce','charge'];
       pick(g,priority.find(k=>g.choices.includes(k))||g.choices[0]);
     }
     const p=g.player;
     if(g.boss)seenBoss=true;
     if(g.stage===2){
       stage2Time+=dt;
-      if(!direct)assert.equal(p.special,special);
+      if(!direct)assert.equal(isBlade(p)?p.weapon:p.special,special);
     }
     const dest=g.mode==='exit'?(g.stage===1?terminal:tunnel).wayOut:
       g.stage===2?(g.carrying?panels[order[g.online]]:depot):null;
@@ -248,9 +383,9 @@ function campaign(seed,special,direct,order,heroId='lia'){
     const close=g.enemies.filter(z=>z.hp>0 && clearLine(p,z)).sort((a,b)=>distance(p,a)-distance(p,b))[0];
     if(close){
       g.aim={x:close.x,y:close.y};
-      const next=p.special && !p.fire[p.special] && (p.special==='faisca'||distance(p,close)<226)?p.special:'eco';
+      const next=p.special && !p.fire[p.special] && (['sismo','faisca'].includes(p.special)||distance(p,close)<320)?p.special:p.primary;
       if(p.weapon!==next)g.changeWeapon(next);
-      if(distance(p,close)<58 && p.charges)g.use('pulse');
+      if(distance(p,close)<(isBlade(p)?32:58) && p.charges)g.use('pulse');
       input.shoot=true;
     }
     g.tick(dt,input);
@@ -259,14 +394,16 @@ function campaign(seed,special,direct,order,heroId='lia'){
   }
   console.log(direct?'Atalho':'Campanha',g.player.hero.name,special,'•',g.mode,'• fase',g.stage,'• ondas concluídas',direct?0:g.wave,'• painéis',g.online,'• tempo no túnel',Math.round(stage2Time),'s • HP',g.player.hp,'• abates',g.kills);
   assert.equal(g.mode,'win');
-  if(!direct)assert(seenBoss && g.wave===13);
+  if(!direct)assert(seenBoss && g.wave===5);
   assert.equal(g.online,3);
 }
 campaign(4,'grave',false,[0,1,2]);
 campaign(11,'faisca',false,[1,2,0]);
 campaign(11,'faisca',false,[2,1,0],'raul');
-campaign(4,'grave',false,[1,0,2],'nina');
+campaign(4,'katana',false,[1,0,2],'nina');
+campaign(6,'leque',false,[0,2,1],'lia');
+campaign(8,'sismo',false,[1,2,0],'raul');
 for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
   campaign(16+order[0],'faisca',true,order);
 }
-console.log('OK • quatro campanhas, seis ordens de ativação e fuga pelo portão');
+console.log('OK • seis campanhas, seis ordens de ativação e fuga pelo portão');

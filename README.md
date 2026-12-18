@@ -1,6 +1,6 @@
 # Plataforma 13
 
-[**Jogar a campanha**](https://soueufilipejose.github.io/plataforma-13/?v=7) · [**Escolher fase no Arcade**](https://soueufilipejose.github.io/plataforma-13/?v=7#arcade) · [Guia e controles](LEIAME.txt)
+[**Jogar a campanha**](https://soueufilipejose.github.io/plataforma-13/?v=8) · [**Escolher fase no Arcade**](https://soueufilipejose.github.io/plataforma-13/?v=8#arcade) · [Guia e controles](LEIAME.txt)
 
 ![Rodoviária de Santa Bruma na noite do último resgate](assets/capa.webp)
 
@@ -12,19 +12,24 @@ Na **Campanha**, atravesse as quatro fases com o mesmo personagem. Você mantém
 
 No **Modo Arcade**, clique na cena da fase desejada ou pressione **1 a 4**. Em seguida, escolha o personagem. As quatro fases já estão disponíveis e cada uma tem seu próprio recorde. Ao concluir uma missão, use **Escolher outra fase** para voltar ao Arcade.
 
-## Escolha seu personagem
+## [Escolha seu personagem](https://soueufilipejose.github.io/plataforma-13/?v=8#elenco)
 
 ![Retratos de Lia, Raul e Nina](originais/retratos.png)
 
-Use as setas ou toque no retrato e confirme com **Enter** ou **Jogar com**. Compare as barras de vida, velocidade e dano. As telas de escolha ignoram comandos durante as transições. Para confirmar uma carta, espere o fim da entrada e faça um novo clique ou toque.
+![Romeo, Alba e Dandara](originais/retratos8.png)
+
+Use as setas, pressione **1 a 6** ou toque no retrato e confirme com **Enter** ou **Jogar com**. Compare as barras de vida, velocidade e dano. As telas de escolha ignoram comandos durante as transições. Para confirmar uma carta, espere o fim da entrada e faça um novo clique ou toque.
 
 Use **Espaço** ou **Shift** para acionar o especial. No celular, toque no botão da cor do personagem. A barra de recarga é independente das baterias da sirene e do pulso. Abra **Como jogar** e selecione o nome do personagem para ver a técnica em câmera lenta.
 
 | Demonstração | Habilidade | Como combinar |
 | --- | --- | --- |
-| [Lia · Técnica de som](https://soueufilipejose.github.io/plataforma-13/?v=7#lia) | **Frequência Fantasma** | Segure o ataque. Por 4,5 segundos, os drones amplificam o dano e a cadência de todas as armas. Eco e Faísca também ganham largura e perfuração. A cada três disparos, uma onda sonora atinge os inimigos próximos e empurra os infectados comuns. |
-| [Raul · Mecânico](https://soueufilipejose.github.io/plataforma-13/?v=7#raul) | **Torreta de Sucata** | Mire em uma área livre e instale a torreta. Durante 9 segundos, ela dispara sozinha no alvo visível mais próximo. Acione a sirene com **E** para atrair a horda e acelerar a torreta. Raul gasta suas duas cargas amarelas extras antes das azuis, que também servem para o pulso. |
-| [Nina · Mensageira](https://soueufilipejose.github.io/plataforma-13/?v=7#nina) | **Corte Relâmpago** | Mantenha o ataque pressionado para encadear os três cortes da katana. Use o dash para atravessar a horda e ataque na chegada para finalizar em X. |
+| [Lia · Técnica de som](https://soueufilipejose.github.io/plataforma-13/?v=8#lia) | **Frequência Fantasma** | Segure o ataque. Por 4,5 segundos, os drones amplificam o dano e a cadência de todas as armas. Eco e Faísca também ganham largura e perfuração. A cada três disparos, uma onda sonora atinge os inimigos próximos e empurra os infectados comuns. |
+| [Raul · Mecânico](https://soueufilipejose.github.io/plataforma-13/?v=8#raul) | **Torreta de Sucata** | Mire em uma área livre e instale a torreta. Durante 9 segundos, ela dispara sozinha no alvo visível mais próximo. Acione a sirene com **E** para atrair a horda e acelerar a torreta. Raul gasta suas duas cargas amarelas extras antes das azuis, que também servem para o pulso. |
+| [Nina · Mensageira](https://soueufilipejose.github.io/plataforma-13/?v=8#nina) | **Corte Relâmpago** | Mantenha o ataque pressionado para encadear os três cortes da katana. Use o dash para atravessar a horda e ataque na chegada para finalizar em X. |
+| [Romeo · Atirador](https://soueufilipejose.github.io/plataforma-13/?v=8#romeo) | **Mira Fatal** | Equipe a sniper e mire cada um dos seis disparos. Cada acerto tem 85% de chance de eliminar o alvo, inclusive o Cobrador. Depois do sexto tiro, Romeo volta à arma anterior. |
+| [Alba · Cavaleira](https://soueufilipejose.github.io/plataforma-13/?v=8#alba) | **Bastião** | Avance com a armadura de prata e use o espadão para abrir caminho. O especial atordoa inimigos próximos, bloqueia todo o dano por quatro segundos e permite cortes em círculo completo. |
+| [Dandara · Pugilista](https://soueufilipejose.github.io/plataforma-13/?v=8#dandara) | **Último Round** | Encurte a distância durante a esquiva inicial e segure o ataque. Dandara dobra a cadência por 4,5 segundos. Combine jab, direto e gancho para chegar ao uppercut. |
 
 ## Corte Relâmpago da Nina
 
@@ -64,6 +69,7 @@ As pernas dos sobreviventes acompanham o deslocamento enquanto os braços giram 
 | Atrair para a sirene mais próxima da mira | E |
 | Usar pulso de defesa | Q |
 | Alternar armas com Lia e Raul | 1 e 2 |
+| Alternar armas com Romeo | 1 · pistola, 2 · submetralhadora, 3 · escopeta |
 | Escolher uma carta disponível | 1 a 4 |
 | Pausar ou voltar | Esc |
 | Som e tela cheia | M e F |
@@ -80,5 +86,5 @@ Em **Code → Download ZIP**, baixe e extraia a pasta. Abra **index.html** no na
 - [assets](assets/) e [originais](originais/) contêm os sprites, as ilustrações e as licenças das fontes.
 - [elenco.json](elenco.json) guarda o cadastro dos personagens. Após editar, execute `python atualizar_elenco.py` para incorporar os dados e as imagens no HTML.
 - [windows](windows/) contém o inicializador e o gerador do executável. No Linux com GCC x86 e GNU binutils com i386pe, use `python3 windows/gerar.py index.html Plataforma-13.exe`.
-- Execute [testes.js](testes.js) com `node testes.js` para simular sete campanhas, as seis ordens dos painéis e as duas últimas fases no Arcade com os três personagens. Os testes também cobrem a mira, as armas e 1.440 trajetórias do dash.
-- Execute [testes-missoes.js](testes-missoes.js) com `node testes-missoes.js` para conferir as 12 combinações do Arcade, a terceira batida da Lia, o turbo do Raul, as colisões, a abertura das cancelas, as transições e o reinício das missões.
+- Execute [testes.js](testes.js) com `node testes.js` para simular dez campanhas, as seis ordens dos painéis e as duas últimas fases no Arcade com os seis personagens. Os testes também cobrem a mira, as armas e 1.440 trajetórias do dash.
+- Execute [testes-missoes.js](testes-missoes.js) com `node testes-missoes.js` para conferir as 24 combinações do Arcade, os seis tiros e o limite de execução da sniper, a defesa de Alba, a sequência de Dandara, a terceira batida da Lia, o turbo do Raul, as colisões, a abertura das cancelas, as transições e o reinício das missões.

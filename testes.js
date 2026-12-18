@@ -58,7 +58,7 @@ for(const h of survivors){
   tick(g,20,{...idle,x:-1});
   assert.equal(p.gait,0);
   p.x=startX;
-  g.spawn('brutamontes',{x:isBlade(p)?671:800,y:p.y});
+  g.spawn('brutamontes',{x:['katana','espada','luvas'].includes(p.primary)?667:800,y:p.y});
   const enemy=g.enemies[0],hp=enemy.hp;
   aim(g,880,p.y);
   near(hp-enemy.hp,weapons[p.primary].damage*h.damage/100);
@@ -454,6 +454,7 @@ for(const type of ['arrastado','disparado','brutamontes','cobrador']){
 console.log('OK • dificuldade, passagem automática, sirenes, katana, armas e infectados');
 function campaign(seed,special,direct,order,heroId='lia',dash=false){
   let uses=0;
+  const brawler=['alba','dandara'].includes(heroId),armed=heroId==='romeo';
   const g=new Run(()=>{},randomSequence(seed),heroId);
   if(direct)g.enterMission(direct===true?2:direct,true);
   let stage2Time=0,seenBoss=false;
@@ -466,7 +467,7 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
     if(g.boss)seenBoss=true;
     if(g.stage===2){
       stage2Time+=dt;
-      if(!direct)assert.equal(isBlade(p)?p.weapon:p.special,special);
+      if(!direct)assert.equal(brawler||armed?p.primary:isBlade(p)?p.weapon:p.special,special);
     }
     const dest=g.mode==='exit'?missions[g.stage].map.wayOut:
       g.stage===2?(g.carrying?panels[order[g.online]]:depot):g.stage===3?(g.blockade||g.transport):g.stage===4?g.relay:null;
@@ -497,15 +498,15 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
     }
     const close=g.enemies.filter(z=>z.hp>0 && clearLine(p,z)).sort((a,b)=>distance(p,a)-distance(p,b))[0];
     if(close){
-      if(g.stage>=3 && !g.blockade && g.mode==='playing' && isBlade(p) && distance(p,close)>65 && distance(dest,close)<(g.stage===3?155:145)){
+      if(g.stage>=3 && !g.blockade && g.mode==='playing' && (isBlade(p)||brawler) && distance(p,close)>(brawler?43:65) && distance(dest,close)<(g.stage===3?155:145)){
         const n=routeTo(p,close),a=Math.atan2(n.y-p.y,n.x-p.x);input.x=Math.cos(a);input.y=Math.sin(a);
       }
-      if(!isBlade(p) && !p.skillCD && g.mode==='playing')input.dash=true;
+      if(!isBlade(p) && (!brawler || distance(p,close)<125) && !p.skillCD && g.mode==='playing')input.dash=true;
       if(isBlade(p) && !p.dashCD && !g.blockade && g.stage>=3 && distance(p,close)>75 && distance(p,close)<140){input.dash=true}
       g.aim={x:close.x,y:close.y};
-      const next=p.special && !p.fire[p.special] && (['sismo','faisca'].includes(p.special)||distance(p,close)<320)?p.special:p.primary;
+      const next=armed?(distance(p,close)<120?'escopeta':'sub'):p.special && !p.fire[p.special] && (['sismo','faisca'].includes(p.special)||distance(p,close)<320)?p.special:p.primary;
       if(p.weapon!==next)g.changeWeapon(next);
-      if(distance(p,close)<(isBlade(p)?32:58) && p.charges)g.use('pulse');
+      if(distance(p,close)<(isBlade(p)||brawler?32:58) && p.charges)g.use('pulse');
       input.shoot=true;
     }
     if(dash && !p.dashCD && g.mode==='playing'){
@@ -523,6 +524,11 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
   if(!direct)assert(seenBoss && g.wave===5);
   if(direct)assert.equal(g.stage,direct===true?2:direct);else assert.equal(g.stage,4);
 }
+const kits={romeo:'pistola',alba:'espada',dandara:'luvas'};
+for(const hero of Object.keys(kits)){
+  campaign(17,kits[hero],false,[0,1,2],hero);
+  for(const stage of [3,4])campaign(13+stage,kits[hero],stage,[0,1,2],hero);
+}
 campaign(4,'grave',false,[0,1,2]);
 campaign(11,'faisca',false,[1,2,0]);
 campaign(11,'faisca',false,[2,1,0],'raul');
@@ -536,5 +542,5 @@ for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
 for(const stage of [3,4])for(const hero of ['lia','raul','nina']){
   campaign(13+stage,hero==='nina'?'katana':'faisca',stage,[0,1,2],hero,hero==='nina');
 }
-console.log('OK • sete campanhas de quatro fases, seis ordens dos painéis e seis missões de Arcade');
+console.log('OK • dez campanhas de quatro fases, seis ordens dos painéis e doze missões de Arcade');
 

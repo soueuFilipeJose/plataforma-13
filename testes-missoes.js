@@ -7,7 +7,7 @@ const code=`
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const idle={x:0,y:0,shoot:false,dash:false};
 const make=(hero,stage,arcade=true)=>{const r=new Run(()=>{},randomSequence(13),hero);r.arcade=arcade;if(stage>1)r.enterMission(stage,arcade);if(r.mode==='choice')r.choose(0);return r};
-for(const hero of ['lia','raul','nina']){
+for(const hero of ['lia','raul','nina','romeo','alba','dandara']){
  const r=make(hero,1),p=r.player;
  r.enemies=[];r.aim={x:p.x+140,y:p.y};r.spawn('arrastado',{x:p.x+110,y:p.y});
  const before=r.enemies[0].hp;r.skill(p,{x:1,y:0,shoot:false});
@@ -59,8 +59,73 @@ for(const hero of ['lia','raul']){
  check(lock.open&&!r.blockade&&v.x===330,'cancela abre em dois segundos e veículo espera');
  p.x=v.x;p.y=v.y;r.missionObjective(.2);check(v.x>330,'escolta retomada');
 }
+// A sniper sorteia uma vez por alvo atingido. Os valores na fronteira são determinísticos.
+for(const value of [0,.849999,.85,.9999]){
+ const r=make('romeo',1),p=r.player;
+ r.changeWeapon('escopeta');r.skill(p,idle);
+ check(p.weapon==='sniper' && p.rounds===6 && !specialReady(p),'seis projéteis');
+ r.tickSkill(30);r.skill(p,idle);r.changeWeapon('sub');
+ check(p.weapon==='sniper' && p.rounds===6,'sem recarga ou troca durante o especial');
+ r.spawn('cobrador',{x:p.x+115,y:p.y});
+ const z=r.boss;z.stun=1;z.hp=80;
+ r.random=()=>value;r.shoot();r.shoot();
+ check(p.rounds===5 && (z.hp<=0)===(value<.85),'limiar de execução e bloqueio por cadência');
+ r.enemies=[];
+ for(let i=0;i<5;i++){p.fire.sniper=0;r.shoot()}
+ check(p.rounds===0 && p.weapon==='escopeta' && !specialReady(p),'erros consomem munição e restauram a arma anterior');
+ r.tickSkill(techniques.romeo.cooldown);
+ check(specialReady(p),'recarga após o sexto tiro');
+ r.changeWeapon();check(p.weapon==='pistola','troca por toque');
+ r.changeWeapon('eco');check(p.weapon==='pistola','Romeo só usa armas de fogo');
+}
+for(const id of ['romeo','alba','dandara']){
+ const r=make(id,1),p=r.player;
+ p.x=459;p.y=245;p.angle=0;r.aim={x:580,y:245};
+ r.spawn('brutamontes',{x:523,y:245});
+ const z=r.enemies[0],hp=z.hp;
+ r.skill(p,idle);r.shoot();
+ check(z.hp===hp && !z.stun,'pilastra bloqueia '+id);
+ r.wave=2;r.finishWave();
+ check(r.reason==='upgrade' && r.choices.length===3 && r.choices.every(k=>!weapons[k]&&!rayMods.includes(k)),'melhorias por personagem');
+ r.choose(0);
+ check(!p.aura && !p.rounds && p.weapon===p.primary,'sem efeito residual entre ondas');
+ for(const stage of [2,3,4]){
+  const a=make(id,stage),u=a.player;
+  check(!u.special && u.weapon===u.primary,'equipamento Arcade de '+id);
+  a.skill(u,idle);a.shoot();if(stage===2)a.resetTunnel();else a.resetMission();
+  check(!a.player.rounds&&!a.player.aura&&a.player.weapon===u.primary,'restauração de equipamento');
+ }
+}
+{
+ const r=make('romeo',1),p=r.player;
+ for(const k of firearms){
+  r.changeWeapon(k);r.enemies=[];r.spawn('brutamontes',{x:p.x+100,y:p.y});
+  r.shoot();check(r.enemies[0].hp<r.enemies[0].maxHp && p.fire[k]>0,'disparo de '+k);
+ }
+ r.enemies=[];r.changeWeapon('pistola');p.fire.pistola=0;
+ r.spawn('brutamontes',{x:p.x+70,y:p.y});r.spawn('brutamontes',{x:p.x+127,y:p.y});
+ upgrades.magnum.enable(p);r.shoot();check(r.enemies.every(z=>z.hp<z.maxHp),'alto calibre');
+}
+{
+ const r=make('alba',1),p=r.player;
+ r.spawn('brutamontes',{x:p.x-90,y:p.y});const z=r.enemies[0];
+ r.shoot();check(z.hp===z.maxHp,'ângulo normal do espadão');
+ r.skill(p,idle);check(p.invulnerable===4 && z.stun>0,'Bastião');
+ r.shoot();check(z.hp<=0,'corte circular');
+}
+{
+ const r=make('dandara',1),p=r.player;
+ r.spawn('brutamontes',{x:p.x+55,y:p.y});
+ const z=r.enemies[0];z.hp=1000;
+ r.skill(p,idle);upgrades.footwork.enable(p);p.invulnerable=0;
+ for(let i=1;i<=4;i++){
+  p.fire.luvas=0;r.shoot();
+  check(p.combo===i && p.fire.luvas===weapons.luvas.cooldown/2,'sequência de boxe');
+ }
+ check(z.stun>0 && p.invulnerable>0 && z.x>p.x+55,'uppercut e jogo de pernas');
+}
 const combinations=[];
-for(const hero of ['lia','raul','nina']){
+for(const hero of ['lia','raul','nina','romeo','alba','dandara']){
  for(let stage=1;stage<=4;stage++){
   const r=make(hero,stage);check(r.stage===stage && r.arcade,'arcade start');
   if(stage===1){r.wave=lastWave;r.finishWave();check(r.mode==='win','arcade 1 independent');}
@@ -88,7 +153,7 @@ for(const hero of ['lia','raul','nina']){
   combinations.push(hero+' '+stage);
  }
 }
-for(const hero of ['lia','raul','nina']){
+for(const hero of ['lia','raul','nina','romeo','alba','dandara']){
  const r=make(hero,1,false);
  r.score=12345;r.player.power=2;r.wave=lastWave;r.finishWave();
  check(r.stage===2&&!r.arcade && r.player.power===2 && r.score>12345,'campaign 1 to 2');
@@ -109,6 +174,6 @@ for(const [stage,key] of [[3,'transport'],[4,'relay']]){
  const after=v.hp;r.moveEnemy(z,1/60);check(v.hp===after,'objetivo respeita intervalo de dano');
 }
 console.log('ARCADE: '+combinations.join(', '));
-console.log('3 skills, 3 campaign transitions, objective failure + retry passed');
+console.log('OK • seis especiais, transições de campanha, derrota e reinício');
 `;
 vm.runInContext(code,ctx);

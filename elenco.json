@@ -45,5 +45,53 @@
   "build": 0.94,
   "trait": "Katana · Dash",
   "primary": "katana"
+ },
+ {
+  "id": "romeo",
+  "name": "Romeo",
+  "role": "Atirador",
+  "color": "#ff9c48",
+  "hp": 115,
+  "speed": 226,
+  "damage": 105,
+  "portrait": "foto_romeo",
+  "torso": "tronco_romeo",
+  "arm": "braco_romeo",
+  "forearm": "antebraco_romeo",
+  "build": 1.05,
+  "trait": "Arsenal · Mira fatal",
+  "primary": "pistola"
+ },
+ {
+  "id": "alba",
+  "name": "Alba",
+  "role": "Cavaleira",
+  "color": "#d5acff",
+  "hp": 345,
+  "speed": 156,
+  "damage": 135,
+  "portrait": "foto_alba",
+  "torso": "tronco_alba",
+  "arm": "braco_alba",
+  "forearm": "antebraco_alba",
+  "build": 1.19,
+  "trait": "Espadão · Bastião",
+  "primary": "espada"
+ },
+ {
+  "id": "dandara",
+  "name": "Dandara",
+  "role": "Pugilista",
+  "color": "#cefa48",
+  "hp": 185,
+  "speed": 267,
+  "damage": 115,
+  "portrait": "foto_dandara",
+  "torso": "tronco_dandara",
+  "arm": "braco_dandara",
+  "forearm": "antebraco_dandara",
+  "build": 1.02,
+  "trait": "Boxe · Último round",
+  "primary": "luvas"
  }
 ]

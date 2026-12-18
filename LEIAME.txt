@@ -1,4 +1,4 @@
-PLATAFORMA 13  •  VERSÃO 7
+PLATAFORMA 13  •  VERSÃO 8
 Santa Bruma, 3h17 da manhã
 
 COMO JOGAR OFFLINE
@@ -26,7 +26,7 @@ opções estiverem visíveis. O combate fica parado enquanto você decide.
 
 PERSONAGENS
 
-Abra COMO JOGAR e selecione LIA, RAUL ou NINA para ver a demonstração
+Abra COMO JOGAR e selecione um personagem para ver a demonstração
 em câmera lenta. Use PAUSAR para observar os movimentos. Na partida,
 pressione Espaço ou Shift ou toque no botão colorido do seu personagem.
 A barra do especial recarrega sozinha.
@@ -57,7 +57,7 @@ cada ação ainda estão disponíveis. A bateria recarrega ao iniciar cada onda,
 ao entrar em uma nova fase e nos pontos de controle.
 
 NINA  •  Mensageira
-Tem a maior reserva de vida da equipe. Luta de perto com uma katana.
+Tem bastante vida e alta mobilidade. Luta de perto com uma katana.
 O arco rosa indica o alcance do golpe. Mire e mantenha o ataque pressionado
 para encadear três cortes. O último é mais forte e cobre um arco maior.
 O indicador ao lado da arma mostra o avanço da sequência. O pulso continua
@@ -83,6 +83,36 @@ CORTE RELÂMPAGO  •  Especial da Nina
 • No celular, toque no botão rosa do dash. Para fazer o X com um só
   polegar, passe do botão para o controle de ataque e toque na chegada.
 
+ROMEO  •  Atirador
+Aos 22 anos, cruza Santa Bruma carregando um arsenal. Use a pistola para
+tiros precisos, a submetralhadora para manter a pressão e a escopeta de
+perto para concentrar os sete projéteis. Alto calibre perfura mais alvos.
+
+MIRA FATAL
+Saque a sniper com o especial. Mire e ataque para gastar até seis tiros.
+Cada acerto tem 85% de chance de eliminar o alvo, inclusive o Cobrador.
+Nos demais acertos, o inimigo recebe dano e sobrevive. Errar ou acertar
+uma pilastra também gasta munição. A troca de arma fica bloqueada até o
+sexto disparo, quando a arma anterior volta e começa a recarga.
+
+ALBA  •  Cavaleira
+Sua armadura prateada reduz o dano de contato e o recuo. Com a maior
+reserva de vida da equipe, Alba resiste na linha de frente. Segure o
+ataque para alternar cortes pesados. O segundo causa mais dano.
+
+BASTIÃO
+Atordoa infectados comuns ao redor e torna Alba invulnerável por quatro
+segundos. Ataque durante o efeito para girar o espadão em círculo completo.
+
+DANDARA  •  Pugilista
+Aproxime-se e segure o ataque para combinar jab, direto, gancho e uppercut.
+O quarto soco causa dano extra e afasta os infectados comuns. A melhoria
+Jogo de pernas permite esquivar por um instante ao acertar o uppercut.
+
+ÚLTIMO ROUND
+Use a esquiva inicial para entrar no alcance de soco. A cadência dos
+golpes dobra por 4,5 segundos, mesmo se você soltar o botão entre golpes.
+
 CONTROLES
 
 WASD ou setas       Andar
@@ -92,6 +122,8 @@ Espaço ou Shift     Ativar o especial do personagem
 E                   Ativar a sirene mais próxima da mira
 Q                   Soltar o pulso de defesa
 1 e 2               Alternar entre Eco e a arma especial de Lia ou Raul
+1, 2 e 3            Pistola, submetralhadora e escopeta de Romeo
+1 a 6               Selecionar um personagem no elenco
 1 a 4               Escolher uma fase do Arcade ou uma melhoria
 Esc                 Pausar, continuar ou voltar da seleção
 M e F               Alternar som e tela cheia
@@ -126,9 +158,9 @@ Leque    Rajada aberta. Aproxime-se para concentrar os tiros no mesmo alvo.
 Sismo    Uma esfera percorre a arena e explode no primeiro impacto.
          Os obstáculos protegem quem está do outro lado.
 
-Depois da primeira onda, escolha uma melhoria para o raio ou para a katana.
-Depois da segunda, escolha uma arma especial ou técnica. Após as duas ondas
-seguintes, escolha novas melhorias. Eco e Faísca aceitam Feixe largo,
+Depois da primeira onda, melhore seu equipamento. Depois da segunda,
+Lia e Raul ganham uma arma, Nina escolhe uma técnica, e Romeo, Alba e
+Dandara aprimoram suas habilidades. Eco e Faísca aceitam Feixe largo,
 Ricochete e Perfuração. O raio ricocheteia em obstáculos internos e entre
 alvos. As bordas da arena absorvem o disparo.
 
@@ -187,8 +219,8 @@ A pasta originais reúne as ilustrações e as folhas de sprites.
 
 Para ampliar o elenco, duplique uma ficha em elenco.json, use um id único
 e ajuste o nome, a profissão, a cor e os parâmetros internos. Em trait,
-descreva a especialidade. primary aceita eco ou katana. hornBonus define
-as reservas exclusivas de sirene. Coloque as novas imagens em assets e
+descreva a especialidade. primary aceita eco, katana, pistola, espada ou luvas.
+hornBonus define as reservas exclusivas de sirene. Coloque as novas imagens em assets e
 informe os nomes sem extensão nos campos portrait, torso, arm e forearm.
 
 Execute com Python 3 na pasta do projeto

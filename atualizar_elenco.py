@@ -32,7 +32,7 @@ def roster(folder, resources):
         for stat in ('hp', 'speed', 'damage'):
             if type(hero.get(stat)) is not int or not 0 < hero[stat] <= 999:
                 raise ValueError(f'Use um inteiro positivo de até três algarismos em {stat} de {key}.')
-        if hero.get('primary', 'eco') not in ('eco', 'katana'):
+        if hero.get('primary', 'eco') not in ('eco', 'katana', 'pistola', 'espada', 'luvas'):
             raise ValueError(f'Arma inicial inválida para {key}.')
         bonus = hero.get('hornBonus', 0)
         if type(bonus) is not int or not 0 <= bonus <= 5:

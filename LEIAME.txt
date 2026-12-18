@@ -1,4 +1,4 @@
-PLATAFORMA 13  •  VERSÃO 8
+PLATAFORMA 13  •  VERSÃO 9
 Santa Bruma, 3h17 da manhã
 
 COMO JOGAR OFFLINE
@@ -19,6 +19,8 @@ Escolha CAMPANHA para seguir a história ou MODO ARCADE para escolher
 uma fase. Clique ou toque no retrato ou use as setas para selecionar
 um sobrevivente. Pressione Enter ou o botão JOGAR COM para confirmar.
 As barras de vida, velocidade e dano comparam o desempenho inicial.
+Veja cada sobrevivente em ação na demonstração ao lado da ficha.
+Use 7 para Brasa, 8 para Íris, 9 para Bento e 0 para Caio.
 
 Durante as transições das telas de escolha, o jogo ignora cliques e teclas.
 Se você estava segurando o ataque, solte e pressione de novo quando as
@@ -113,6 +115,55 @@ Jogo de pernas permite esquivar por um instante ao acertar o uppercut.
 Use a esquiva inicial para entrar no alcance de soco. A cadência dos
 golpes dobra por 4,5 segundos, mesmo se você soltar o botão entre golpes.
 
+BRASA  •  Bombeira
+Aproxime-se e varra a horda com o lança-chamas Labareda. Ao trocar de
+alvo, as queimaduras continuam causando dano. Melhore a abertura do jato
+com Bocal largo, o alcance com Alta pressão e o rastro com Combustível.
+
+RASTRO DE FOGO
+Ative o especial e corra para ganhar velocidade e incendiar o caminho.
+Contorne a horda para atrair os perseguidores para as chamas.
+
+ÍRIS  •  Atiradora de elite
+O fuzil Eclipse perfura fileiras. Pare até o círculo da mira se completar
+para acertar um crítico. Prisma alarga o tiro, Respiração reduz o tempo
+de preparo e Ponto fraco aumenta o dano crítico.
+
+SEGUNDO ZERO
+A horda se move a um quarto da velocidade normal por alguns instantes.
+Continue atirando enquanto se desloca. Todos os disparos serão críticos.
+
+BENTO  •  Mergulhador
+A âncora atravessa a horda e retorna para sua posição atual. Dê um passo
+lateral para redirecioná-la. Garras largas aumenta a área de acerto,
+Guincho acelera o arremesso e Contrapeso aumenta o dano na volta.
+
+REDEMOINHO
+Mire em um ponto livre e ative a habilidade. O redemoinho puxa e atordoa
+os infectados comuns. O Cobrador sofre dano, mas resiste à correnteza.
+Aproveite o grupo concentrado para atingir vários alvos na ida e na volta.
+
+CAIO  •  Biólogo
+O veneno dos dardos passa aos inimigos vizinhos quando o alvo morre.
+Contágio amplia o raio de transmissão. Dose dupla permite atravessar
+mais alvos. Raízes aumenta o alcance e a cura do jardim.
+
+JARDIM VITAL
+Ative a habilidade para plantar o jardim onde você está. Fique dentro
+do círculo para recuperar vida enquanto os infectados sofrem dano.
+Plante perto de um painel, do caminhão ou da antena para defender o local.
+
+MELHORIAS DOS QUATRO NOVOS SOBREVIVENTES
+
+No fim da primeira onda, escolha uma melhoria para a arma. No fim da
+segunda, escolha um efeito para o especial pelo restante da partida.
+
+Reciclagem     Cada abate encurta o tempo de recarga.
+Refúgio        Ao usar o especial, ganhe imunidade por um instante.
+Sobrecarga     A ativação também atinge inimigos ao seu redor.
+
+No Arcade, ao começar nas fases 2, 3 ou 4, você já recebe Reciclagem.
+
 CONTROLES
 
 WASD ou setas       Andar
@@ -123,7 +174,7 @@ E                   Ativar a sirene mais próxima da mira
 Q                   Soltar o pulso de defesa
 1 e 2               Alternar entre Eco e a arma especial de Lia ou Raul
 1, 2 e 3            Pistola, submetralhadora e escopeta de Romeo
-1 a 6               Selecionar um personagem no elenco
+1 a 9 e 0           Selecionar um personagem no elenco
 1 a 4               Escolher uma fase do Arcade ou uma melhoria
 Esc                 Pausar, continuar ou voltar da seleção
 M e F               Alternar som e tela cheia
@@ -219,7 +270,8 @@ A pasta originais reúne as ilustrações e as folhas de sprites.
 
 Para ampliar o elenco, duplique uma ficha em elenco.json, use um id único
 e ajuste o nome, a profissão, a cor e os parâmetros internos. Em trait,
-descreva a especialidade. primary aceita eco, katana, pistola, espada ou luvas.
+descreva a especialidade. primary aceita eco, katana, pistola, espada,
+luvas, labareda, eclipse, ancora ou dardo.
 hornBonus define as reservas exclusivas de sirene. Coloque as novas imagens em assets e
 informe os nomes sem extensão nos campos portrait, torso, arm e forearm.
 

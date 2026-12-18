@@ -124,8 +124,105 @@ for(const id of ['romeo','alba','dandara']){
  }
  check(z.stun>0 && p.invulnerable>0 && z.x>p.x+55,'uppercut e jogo de pernas');
 }
+// Casos isolados de combate com os mesmos obstáculos, projéteis e efeitos da partida.
+function alvo(r,dx,dy=0,hp=1500){
+ r.spawn('brutamontes',{x:r.player.x+dx,y:r.player.y+dy});
+ const z=r.enemies.at(-1);
+ z.hp=z.maxHp=hp;
+ return z;
+}
+const quadro=(r,n,input=idle)=>{for(let i=0;i<n;i++)r.tickKit(1/60,input)};
+{
+ const r=make('brasa',1),p=r.player,z=alvo(r,130),longe=alvo(r,305),fora=alvo(r,0,140);
+ r.shoot();
+ const hp=z.hp;
+ check(z.status==='burn' && hp<z.maxHp && !fora.status && !longe.status,'Brasa respeita alcance e abertura');
+ quadro(r,15);check(z.hp<hp,'queimadura continua sem disparo');
+ r.skill(p,idle);quadro(r,1);
+ const a=alvo(r,0);p.x+=70;quadro(r,1);
+ check(r.trail.length===2 && a.status==='burn' && a.hp<a.maxHp,'o caminho permanece quente ao se deslocar');
+ const antes=a.hp;quadro(r,5);
+ check(a.hp===antes,'o rastro não acumula dano a cada quadro');
+}
+{
+ const r=make('iris',1),p=r.player,z=alvo(r,120),outro=alvo(r,270);
+ r.shoot();const base=z.maxHp-z.hp;
+ check(base>0 && Math.abs(outro.maxHp-outro.hp-base)<1e-6,'Eclipse atravessa a fileira');
+ quadro(r,30);check(p.focus===1,'carga de precisão');
+ quadro(r,1,{...idle,x:1});check(!p.focus,'andar cancela a carga');
+ quadro(r,30);p.fire.eclipse=0;r.shoot();
+ check(z.maxHp-z.hp>base*2.8&&!p.focus,'crítico consome carga');
+ r.skill(p,idle);quadro(r,2,{...idle,y:-1});p.fire.eclipse=0;r.shoot();
+ check(p.focus===1 && z.maxHp-z.hp>base*4.6,'Segundo Zero mantém o crítico em movimento');
+ function passo(ativar){
+  const g=make('iris',1),e=alvo(g,147),x=e.x;g.delay=999;
+  if(ativar)g.skill(g.player,idle);
+  g.tick(1/60,idle);return x-e.x;
+ }
+ const normal=passo(false);check(normal>0&&Math.abs(passo(true)*4-normal)<1e-6,'desaceleração da horda');
+}
+{
+ const r=make('bento',1),p=r.player,z=alvo(r,145);
+ r.shoot();const original=r.hook,dano=original.damage;
+ quadro(r,12);p.fire.ancora=0;r.shoot();
+ check(r.hook===original && p.inFlight && Math.abs(z.maxHp-z.hp-dano)<1e-6,'bloqueia segunda âncora e acerta apenas uma vez na ida');
+ quadro(r,55);
+ check(!p.inFlight && !r.hook && Math.abs(z.maxHp-z.hp-dano*2.12)<1e-6,'um acerto em cada sentido');
+ r.aim={x:p.x+220,y:p.y};r.skill(p,idle);
+ const d=distance(z,r.field);quadro(r,8);
+ check(z.stun>0 && distance(z,r.field)<d,'Redemoinho puxa para a mira');
+}
+{
+ const r=make('bento',1),p=r.player,z=alvo(r,140,69);
+ r.shoot();quadro(r,25);check(z.hp===z.maxHp,'fora da ida');
+ p.y+=110;quadro(r,42);check(!p.inFlight && z.hp<z.maxHp,'a volta segue a nova posição do mergulhador');
+}
+{
+ const r=make('caio',1),p=r.player,z=alvo(r,92,0,13),outro=alvo(r,172,35,14),final=alvo(r,266);
+ r.shoot();check(z.hp<=0&&!outro.status,'dardo único');
+ quadro(r,1);check(outro.hp<=0&&final.status==='poison'&&r.kills===2&&!r.seeds.length,'duas transmissões sucessivas');
+ p.hp-=40;const antes=p.hp,a=alvo(r,0,84);
+ r.skill(p,idle);quadro(r,1);
+ check(p.hp>antes && a.hp<a.maxHp && a.status==='poison','jardim recupera vida e atinge infectados');
+ p.x-=220;const vida=p.hp;quadro(r,35);check(p.hp===vida,'sair do jardim interrompe a cura');
+}
+for(const id of ['brasa','iris','bento','caio']){
+ const r=make(id,1),p=r.player;
+ p.x=443;p.y=245;p.angle=0;r.aim={x:610,y:245};
+ const z=alvo(r,98);r.shoot();r.skill(p,idle);quadro(r,55);
+ check(z.hp===z.maxHp && !z.status && !p.inFlight,id+' respeita pilastra');
+ for(const protocolo of protocols){
+  const g=make(id,1,false),j=g.player;
+  g.finishWave();check(g.choices.join()===kitKeys(j).join(),id+' melhorias exclusivas');
+  g.choose(0);check(j.mod0===1 && g.wave===2,'aplica melhoria');
+  g.finishWave();check(g.choices.join()===protocols.join(),id+' escolha do efeito do especial');
+  g.choose(protocols.indexOf(protocolo));
+  const alvoProximo=alvo(g,70);
+  g.skill(j,idle);
+  check(g.field?.id===id && j.technique===protocolo && !specialReady(j),id+' inicia especial');
+  if(protocolo==='shelter')check(j.invulnerable>1,'Refúgio');
+  if(protocolo==='discharge')check(alvoProximo.hp<alvoProximo.maxHp,'Sobrecarga');
+  if(protocolo==='capacitor'){
+   const tempo=j.skillCD;g.hit(alvoProximo,9999);check(j.skillCD<tempo,'Reciclagem');
+  }
+  const ativo=g.field;g.skill(j,idle);check(ativo===g.field,'impede reativação imediata');
+  g.shoot();g.wave=lastWave;g.finishWave();
+  const novo=g.player;
+  check(g.stage===2 && novo.technique===protocolo && novo.mod0===1 && novo.weapon===j.primary && !novo.special,'preserva o conjunto de combate');
+  check(!novo.inFlight && !novo.fieldTime && !g.hook && !g.field && !g.trail.length && !g.seeds.length && specialReady(novo),'limpa efeitos ao trocar de fase');
+ }
+}
+for(const h of survivors){
+ const r=make(h.id,1),p=r.player;
+ for(let i=0;i<15;i++){
+  r.offer('upgrade');
+  check(new Set(r.choices).size===3 && r.choices.every(k=>!kitCards[k]||kitCards[k].available(p)),'melhorias compatíveis com '+h.id);
+  if(!ownKit(p))check(!r.choices.some(k=>['footwork','magnum'].includes(k)),'separação dos equipamentos');
+  if(kitOf(p))check(!r.choices.some(k=>[...rayMods,...bladeMods,...protocols].includes(k)),'sem melhorias de outras armas');
+ }
+}
 const combinations=[];
-for(const hero of ['lia','raul','nina','romeo','alba','dandara']){
+for(const hero of survivors.map(h=>h.id)){
  for(let stage=1;stage<=4;stage++){
   const r=make(hero,stage);check(r.stage===stage && r.arcade,'arcade start');
   if(stage===1){r.wave=lastWave;r.finishWave();check(r.mode==='win','arcade 1 independent');}
@@ -153,7 +250,7 @@ for(const hero of ['lia','raul','nina','romeo','alba','dandara']){
   combinations.push(hero+' '+stage);
  }
 }
-for(const hero of ['lia','raul','nina','romeo','alba','dandara']){
+for(const hero of survivors.map(h=>h.id)){
  const r=make(hero,1,false);
  r.score=12345;r.player.power=2;r.wave=lastWave;r.finishWave();
  check(r.stage===2&&!r.arcade && r.player.power===2 && r.score>12345,'campaign 1 to 2');
@@ -174,6 +271,6 @@ for(const [stage,key] of [[3,'transport'],[4,'relay']]){
  const after=v.hp;r.moveEnemy(z,1/60);check(v.hp===after,'objetivo respeita intervalo de dano');
 }
 console.log('ARCADE: '+combinations.join(', '));
-console.log('OK • seis especiais, transições de campanha, derrota e reinício');
+console.log('OK • dez especiais, transições de campanha, derrota e reinício');
 `;
 vm.runInContext(code,ctx);

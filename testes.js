@@ -61,6 +61,7 @@ for(const h of survivors){
   g.spawn('brutamontes',{x:['katana','espada','luvas'].includes(p.primary)?667:800,y:p.y});
   const enemy=g.enemies[0],hp=enemy.hp;
   aim(g,880,p.y);
+  if(p.primary==='ancora'){assert.equal(hp,enemy.hp);tick(g,14)}
   near(hp-enemy.hp,weapons[p.primary].damage*h.damage/100);
   p.hp=p.maxHp-7;
   g.packs.push({x:p.x,y:p.y,life:2});
@@ -456,7 +457,8 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
   let uses=0;
   const brawler=['alba','dandara'].includes(heroId),armed=heroId==='romeo';
   const g=new Run(()=>{},randomSequence(seed),heroId);
-  if(direct)g.enterMission(direct===true?2:direct,true);
+  if(direct===1)g.arcade=true;
+  else if(direct)g.enterMission(direct===true?2:direct,true);
   let stage2Time=0,seenBoss=false;
   for(let i=0;i<730*60 && !['win','lose'].includes(g.mode);i++){
     if(g.mode==='choice'){
@@ -467,7 +469,7 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
     if(g.boss)seenBoss=true;
     if(g.stage===2){
       stage2Time+=dt;
-      if(!direct)assert.equal(brawler||armed?p.primary:isBlade(p)?p.weapon:p.special,special);
+      if(!direct)assert.equal(brawler||armed?p.primary:p.special||p.weapon,special);
     }
     const dest=g.mode==='exit'?missions[g.stage].map.wayOut:
       g.stage===2?(g.carrying?panels[order[g.online]]:depot):g.stage===3?(g.blockade||g.transport):g.stage===4?g.relay:null;
@@ -518,7 +520,7 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
     assert(inside(g.player,g.player.r-.01));
     for(const z of g.enemies)assert(inside(z,z.r-.01));
   }
-  console.log(direct?'Atalho':'Campanha',g.player.hero.name,special,'•',g.mode,'• fase',g.stage,'• ondas concluídas',direct?0:g.wave,'• painéis',g.online,'• tempo no túnel',Math.round(stage2Time),'s • HP',g.player.hp,'• abates',g.kills);
+  console.log(direct?'Atalho':'Campanha',g.player.hero.name,special,'•',g.mode,'• fase',g.stage,'• ondas concluídas',direct?0:g.wave,'• painéis',g.online||0,'• tempo no túnel',Math.round(stage2Time),'s • HP',g.player.hp,'• abates',g.kills);
   assert.equal(g.mode,'win');
   if(dash && !direct)assert(uses>2);
   if(!direct)assert(seenBoss && g.wave===5);
@@ -542,5 +544,9 @@ for(const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
 for(const stage of [3,4])for(const hero of ['lia','raul','nina']){
   campaign(13+stage,hero==='nina'?'katana':'faisca',stage,[0,1,2],hero,hero==='nina');
 }
-console.log('OK • dez campanhas de quatro fases, seis ordens dos painéis e doze missões de Arcade');
+for(const h of survivors.filter(h=>['brasa','iris','bento','caio'].includes(h.id))){
+  campaign(11,h.primary,false,[1,2,0],h.id);
+  for(const stage of [1,2,3,4])campaign(13+stage,h.primary,stage,[0,1,2],h.id);
+}
+console.log('OK • quatorze campanhas de quatro fases, seis ordens dos painéis e partidas no Arcade');
 

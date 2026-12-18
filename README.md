@@ -1,10 +1,16 @@
 # Plataforma 13
 
-[**Jogar no navegador**](https://soueufilipejose.github.io/plataforma-13/?v=6) · [Nina em câmera lenta](https://soueufilipejose.github.io/plataforma-13/?v=6#nina) · [Guia e controles](LEIAME.txt)
+[**Jogar a campanha**](https://soueufilipejose.github.io/plataforma-13/?v=7) · [**Escolher fase no Arcade**](https://soueufilipejose.github.io/plataforma-13/?v=7#arcade) · [Guia e controles](LEIAME.txt)
 
 ![Rodoviária de Santa Bruma na noite do último resgate](assets/capa.webp)
 
 São 3h17 em Santa Bruma. A voz dos avisos de embarque atrai os infectados. A única saída é o último ônibus da plataforma 13. Quando o túnel fica sem energia, a fuga continua a pé, passando pelo pátio de cargas e pela antena de resgate.
+
+## Campanha e Arcade
+
+Na **Campanha**, atravesse as quatro fases com o mesmo personagem. Você mantém as armas, as melhorias e os pontos. Se perder a partir da fase 2, pode repetir a missão com o equipamento que tinha ao entrar.
+
+No **Modo Arcade**, clique na cena da fase desejada ou pressione **1 a 4**. Em seguida, escolha o personagem. As quatro fases já estão disponíveis e cada uma tem seu próprio recorde. Ao concluir uma missão, use **Escolher outra fase** para voltar ao Arcade.
 
 ## Escolha seu personagem
 
@@ -12,17 +18,13 @@ São 3h17 em Santa Bruma. A voz dos avisos de embarque atrai os infectados. A ú
 
 Use as setas ou toque no retrato e confirme com **Enter** ou **Jogar com**. Compare as barras de vida, velocidade e dano. As telas de escolha ignoram comandos durante as transições. Para confirmar uma carta, espere o fim da entrada e faça um novo clique ou toque.
 
-| Sobrevivente | Estilo de jogo |
-| --- | --- |
-| **Lia** · Técnica de som | Mantenha distância e use **Frequência Fantasma** para amplificar o dano, a cadência e a largura/perfuração do raio. |
-| **Raul** · Mecânico | Use **Torreta de Sucata** para instalar uma arma automática e desvie a horda com duas ativações extras da sirene. As cargas amarelas são exclusivas da sirene. As azuis também alimentam o pulso. |
-| **Nina** · Mensageira | Use a maior reserva de vida da equipe para lutar de perto com a katana. Mantenha o ataque pressionado para encadear três cortes e use o dash para atravessar a horda. |
+Use **Espaço** ou **Shift** para acionar o especial. No celular, toque no botão da cor do personagem. A barra de recarga é independente das baterias da sirene e do pulso. Abra **Como jogar** e selecione o nome do personagem para ver a técnica em câmera lenta.
 
-## Habilidades únicas
-Todos os sobreviventes ativam sua habilidade com **Espaço ou Shift** ou pelo botão colorido no celular. As habilidades têm recarga automática independente das cargas de pulso e sirene.
-- **Lia — Frequência Fantasma:** amplifica qualquer arma por 4,5 segundos, aumentando o dano e a cadência. Eco e Faísca ganham feixe mais largo e perfuração extra.
-- **Raul — Torreta de Sucata:** instala uma torreta por 9 segundos, na direção da mira. Ela busca infectados próximos e dispara sem atravessar paredes. Raul continua com suas sirenes extras.
-- **Nina — Corte Relâmpago:** dash invulnerável com corte no trajeto e finalização em X.
+| Demonstração | Habilidade | Como combinar |
+| --- | --- | --- |
+| [Lia · Técnica de som](https://soueufilipejose.github.io/plataforma-13/?v=7#lia) | **Frequência Fantasma** | Segure o ataque. Por 4,5 segundos, os drones amplificam o dano e a cadência de todas as armas. Eco e Faísca também ganham largura e perfuração. A cada três disparos, uma onda sonora atinge os inimigos próximos e empurra os infectados comuns. |
+| [Raul · Mecânico](https://soueufilipejose.github.io/plataforma-13/?v=7#raul) | **Torreta de Sucata** | Mire em uma área livre e instale a torreta. Durante 9 segundos, ela dispara sozinha no alvo visível mais próximo. Acione a sirene com **E** para atrair a horda e acelerar a torreta. Raul gasta suas duas cargas amarelas extras antes das azuis, que também servem para o pulso. |
+| [Nina · Mensageira](https://soueufilipejose.github.io/plataforma-13/?v=7#nina) | **Corte Relâmpago** | Mantenha o ataque pressionado para encadear os três cortes da katana. Use o dash para atravessar a horda e ataque na chegada para finalizar em X. |
 
 ## Corte Relâmpago da Nina
 
@@ -39,11 +41,9 @@ Abra **Como jogar → Nina** para ver a sequência em câmera lenta. Você pode 
 
 **Túnel do Apagão** — Leve uma célula da base até cada painel em qualquer ordem. Permaneça quatro segundos no círculo para desligar a grade correspondente. As descargas também atingem os infectados. Ative os três painéis e escape pelo portão superior direito. Ao sair pelo portão, a campanha segue para o pátio.
 
-**Pátio de Cargas** — Acompanhe o veículo de suprimentos pelo corredor central. Ele só avança com você dentro da área de escolta. Infectados podem danificar a carga. Os pontos de controle repõem vida e baterias; o portão de saída abre quando o veículo chega ao destino.
+**Pátio de Cargas** — Fique dentro do círculo para o caminhão avançar. Na primeira e na terceira paradas, vá ao painel iluminado da cancela **A** ou **B**. Permaneça ali por dois segundos e volte ao caminhão. Se sair antes de completar a ativação, a carga parcial fica guardada. Defenda o veículo enquanto abre caminho. Os pontos de controle reabastecem a equipe e reparam parte da carga. No segundo ponto, escolha uma melhoria. Após a entrega, vá ao portão.
 
-**Antena Zero** — Proteja a antena, mantenha-se dentro da zona de comunicação para transmitir o sinal. Na metade da transmissão chega o Cobrador. Derrote-o e termine de transmitir para abrir a saída e completar a campanha.
-
-**Modo Arcade** — escolha qualquer fase e qualquer personagem sem desbloqueios. Cada fase é uma partida independente, com equipamento inicial adequado e recorde próprio. Durante a campanha, equipamento, melhorias e pontuação são preservados entre fases; os recomeços de fase 2–4 retomam o checkpoint de entrada.
+**Antena Zero** — Proteja a antena e permaneça na zona de transmissão para enviar o sinal. Na metade da transmissão chega o Cobrador. Derrote-o e termine de transmitir para abrir a saída e completar a campanha.
 
 ## Combate
 
@@ -80,5 +80,5 @@ Em **Code → Download ZIP**, baixe e extraia a pasta. Abra **index.html** no na
 - [assets](assets/) e [originais](originais/) contêm os sprites, as ilustrações e as licenças das fontes.
 - [elenco.json](elenco.json) guarda o cadastro dos personagens. Após editar, execute `python atualizar_elenco.py` para incorporar os dados e as imagens no HTML.
 - [windows](windows/) contém o inicializador e o gerador do executável. No Linux com GCC x86 e GNU binutils com i386pe, use `python3 windows/gerar.py index.html Plataforma-13.exe`.
-- [testes.js](testes.js) verifica 1.440 trajetórias de dash nas duas fases, a esquiva, o corte em X, o equipamento e a sirene. Simula sete campanhas de quatro fases, as seis ordens dos painéis e as novas missões com todos os heróis. Execute também `node testes-missoes.js` para testar habilidades e transições. Execute `node testes.js` na pasta do projeto.
-
+- Execute [testes.js](testes.js) com `node testes.js` para simular sete campanhas, as seis ordens dos painéis e as duas últimas fases no Arcade com os três personagens. Os testes também cobrem a mira, as armas e 1.440 trajetórias do dash.
+- Execute [testes-missoes.js](testes-missoes.js) com `node testes-missoes.js` para conferir as 12 combinações do Arcade, a terceira batida da Lia, o turbo do Raul, as colisões, a abertura das cancelas, as transições e o reinício das missões.

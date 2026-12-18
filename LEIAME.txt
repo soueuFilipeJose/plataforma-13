@@ -1,4 +1,4 @@
-PLATAFORMA 13  •  VERSÃO 6
+PLATAFORMA 13  •  VERSÃO 7
 Santa Bruma, 3h17 da manhã
 
 COMO JOGAR OFFLINE
@@ -15,7 +15,8 @@ O recorde e as configurações dependem do navegador e do endereço do jogo.
 
 INÍCIO RÁPIDO
 
-Escolha JOGAR. Clique ou toque no retrato ou use as setas para selecionar
+Escolha CAMPANHA para seguir a história ou MODO ARCADE para escolher
+uma fase. Clique ou toque no retrato ou use as setas para selecionar
 um sobrevivente. Pressione Enter ou o botão JOGAR COM para confirmar.
 As barras de vida, velocidade e dano comparam o desempenho inicial.
 
@@ -25,16 +26,30 @@ opções estiverem visíveis. O combate fica parado enquanto você decide.
 
 PERSONAGENS
 
+Abra COMO JOGAR e selecione LIA, RAUL ou NINA para ver a demonstração
+em câmera lenta. Use PAUSAR para observar os movimentos. Na partida,
+pressione Espaço ou Shift ou toque no botão colorido do seu personagem.
+A barra do especial recarrega sozinha.
+
 LIA  •  Técnica de som
 Começa com o Eco. Mantém a precisão de longe e combina melhorias do raio
 com uma arma especial escolhida ao fim da segunda onda.
-FREQUÊNCIA FANTASMA: aumenta dano e cadência por 4,5 segundos.
-Eco e Faísca ganham feixe mais largo e perfuração extra.
+
+FREQUÊNCIA FANTASMA
+Os drones aumentam o dano e a cadência de qualquer arma por 4,5 segundos.
+Eco e Faísca ganham feixe mais largo e perfuração extra. Mantenha o ataque
+pressionado. A cada três disparos, uma onda de som atinge os inimigos
+próximos e empurra os infectados comuns. Pilastras bloqueiam a onda.
 
 RAUL  •  Mecânico
 Resistente, com passo mais lento. Carrega duas ativações extras da sirene.
-TORRETA DE SUCATA: posiciona uma torreta automática por 9 segundos.
-Ela mira em infectados visíveis próximos, enquanto Raul luta normalmente.
+
+TORRETA DE SUCATA
+Aponte para uma área livre e ative o especial. A torreta gira e dispara
+no infectado visível mais próximo por 9 segundos. Ative a sirene com E
+ou pelo botão de sirene para atrair a horda e acelerar os disparos.
+A torreta pode proteger o caminhão enquanto Raul abre as cancelas.
+
 As cargas amarelas servem apenas para a sirene e são gastas primeiro.
 As cargas azuis podem acionar a sirene ou o pulso. Usar o pulso não consome
 as cargas amarelas. Os ícones na parte inferior mostram quantos usos de
@@ -57,9 +72,6 @@ segunda onda, escolha uma técnica para o último golpe de cada sequência.
 
 CORTE RELÂMPAGO  •  Especial da Nina
 
-Abra COMO JOGAR e selecione NINA para ver os cortes em câmera lenta.
-O botão PAUSAR permite examinar a sequência.
-
 • Pressione Espaço ou Shift para fazer um dash. Em movimento, a direção
   vem do teclado ou controle esquerdo. Parada, Nina segue a mira.
 • Durante o avanço, Nina evita danos e corta uma vez cada infectado
@@ -76,11 +88,11 @@ CONTROLES
 WASD ou setas       Andar
 Mouse               Mirar em qualquer direção
 Botão esquerdo      Segurar para atacar
-Espaço ou Shift     Habilidade única (Nina: ataque durante/ao fim para o X)
+Espaço ou Shift     Ativar o especial do personagem
 E                   Ativar a sirene mais próxima da mira
 Q                   Soltar o pulso de defesa
 1 e 2               Alternar entre Eco e a arma especial de Lia ou Raul
-1 a 4               Escolher a carta correspondente quando disponível
+1 a 4               Escolher uma fase do Arcade ou uma melhoria
 Esc                 Pausar, continuar ou voltar da seleção
 M e F               Alternar som e tela cheia
 
@@ -135,11 +147,17 @@ Após sair pelo portão, a campanha segue para o pátio.
 
 FASE 3  •  PÁTIO DE CARGAS
 
-Escolte o veículo de suprimentos até o portão. Ele avança somente quando
-você estiver próximo, dentro do círculo de escolta. Defenda sua carga:
-ela também pode sofrer dano, e se for destruída a missão falha.
-Os quatro pontos de controle repõem vida e baterias. O veículo faz uma
-breve pausa para reabastecimento. Ao entregar a carga, alcance a saída.
+Entre no círculo que acompanha o caminhão para que ele avance. Proteja
+a carga dos infectados. Se ela for destruída, a missão termina.
+
+• Em C1, vá ao painel A, na parte superior esquerda do pátio. Fique no
+  círculo iluminado por dois segundos. Se precisar sair para se defender,
+  o painel guarda a carga parcial. Volte ao caminhão para seguir viagem.
+• Em C2, escolha uma melhoria. Cada ponto de controle repõe parte da vida,
+  recarrega as baterias e recupera parte da carga do caminhão.
+• Em C3, libere a cancela pelo painel B, na parte inferior direita.
+• Ao chegar a C4, leve seu personagem até o portão de saída. Na campanha,
+  você seguirá para a Antena Zero.
 
 FASE 4  •  ANTENA ZERO
 
@@ -150,10 +168,13 @@ para abrir a saída. Se a antena for destruída, a missão falha.
 
 MODO ARCADE
 
-No menu, escolha MODO ARCADE e selecione uma das quatro fases e um
-personagem. Todas as fases estão disponíveis desde o início. A fase
+Escolha MODO ARCADE. Toque em uma das quatro cenas ou pressione de 1 a 4.
+Selecione o personagem e confirme. Todas as fases estão disponíveis
+desde o início. A fase
 termina separadamente e salva seu próprio recorde. Os acessos às fases
-2, 3 e 4 trazem equipamento apropriado à missão.
+2, 3 e 4 trazem equipamento apropriado à missão. Use ESCOLHER OUTRA FASE
+para voltar à seleção após a partida.
+
 Na campanha, o personagem, as armas, as melhorias e os pontos passam
 para a próxima fase. Ao perder em uma fase 2–4, é possível reiniciar
 o checkpoint inicial da fase com o equipamento que possuía na entrada.

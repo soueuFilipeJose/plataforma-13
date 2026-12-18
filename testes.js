@@ -469,9 +469,9 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
       if(!direct)assert.equal(isBlade(p)?p.weapon:p.special,special);
     }
     const dest=g.mode==='exit'?missions[g.stage].map.wayOut:
-      g.stage===2?(g.carrying?panels[order[g.online]]:depot):g.stage===3?g.transport:g.stage===4?g.relay:null;
+      g.stage===2?(g.carrying?panels[order[g.online]]:depot):g.stage===3?(g.blockade||g.transport):g.stage===4?g.relay:null;
     const input={...idle};
-    if(dest && distance(p,dest)>(g.stage===3&&g.mode==='playing'?72:g.stage===4&&g.mode==='playing'?65:24)){
+    if(dest && distance(p,dest)>(g.stage===3&&g.mode==='playing'?(g.blockade?20:72):g.stage===4&&g.mode==='playing'?65:24)){
       const n=routeTo(p,dest);
       const a=Math.atan2(n.y-p.y,n.x-p.x);
       input.x=Math.cos(a);input.y=Math.sin(a);
@@ -497,11 +497,11 @@ function campaign(seed,special,direct,order,heroId='lia',dash=false){
     }
     const close=g.enemies.filter(z=>z.hp>0 && clearLine(p,z)).sort((a,b)=>distance(p,a)-distance(p,b))[0];
     if(close){
-      if(g.stage>=3 && g.mode==='playing' && isBlade(p) && distance(p,close)>65 && distance(dest,close)<(g.stage===3?155:145)){
+      if(g.stage>=3 && !g.blockade && g.mode==='playing' && isBlade(p) && distance(p,close)>65 && distance(dest,close)<(g.stage===3?155:145)){
         const n=routeTo(p,close),a=Math.atan2(n.y-p.y,n.x-p.x);input.x=Math.cos(a);input.y=Math.sin(a);
       }
       if(!isBlade(p) && !p.skillCD && g.mode==='playing')input.dash=true;
-      if(isBlade(p) && !p.dashCD && g.stage>=3 && distance(p,close)>75 && distance(p,close)<140){input.dash=true}
+      if(isBlade(p) && !p.dashCD && !g.blockade && g.stage>=3 && distance(p,close)>75 && distance(p,close)<140){input.dash=true}
       g.aim={x:close.x,y:close.y};
       const next=p.special && !p.fire[p.special] && (['sismo','faisca'].includes(p.special)||distance(p,close)<320)?p.special:p.primary;
       if(p.weapon!==next)g.changeWeapon(next);

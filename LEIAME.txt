@@ -1,4 +1,4 @@
-PLATAFORMA 13  •  VERSÃO 9
+PLATAFORMA 13  •  VERSÃO 10
 Santa Bruma, 3h17 da manhã
 
 COMO JOGAR OFFLINE
@@ -165,6 +165,12 @@ Sobrecarga     A ativação também atinge inimigos ao seu redor.
 No Arcade, ao começar nas fases 2, 3 ou 4, você já recebe Reciclagem.
 
 CONTROLES
+
+Toque no retrato em destaque ou no ícone de ampliar para ver a arte.
+Toque novamente ou pressione Esc para fechar.
+
+Lia, Romeo, Íris e Caio alinham a arma com os olhos. Raul, Bento e
+Brasa mantêm a arma baixa. A movimentação e os controles são os mesmos.
 
 WASD ou setas       Andar
 Mouse               Mirar em qualquer direção

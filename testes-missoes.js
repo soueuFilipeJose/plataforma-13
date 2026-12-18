@@ -221,6 +221,53 @@ for(const h of survivors){
   if(kitOf(p))check(!r.choices.some(k=>[...rayMods,...bladeMods,...protocols].includes(k)),'sem melhorias de outras armas');
  }
 }
+// O ângulo no piso não depende da altura da arma no desenho. A mira elevada
+// converge para o cursor e a ponta da arma se mantém sobre a mesma linha.
+{
+ const catalog={lia:['eco',...specialWeapons],romeo:[...firearms,'sniper'],iris:['eclipse'],caio:['dardo']};
+ let total=0;
+ for(const [id,loadout] of Object.entries(catalog)){
+  const r=make(id,1),p=r.player;
+  for(const key of loadout){
+   p.weapon=key;p.angle=0;p.aimDist=420;p.gait=0;p.face=1;p.flash=0;p.focus=0;p.casting=0;
+   const atRest=weaponPose(p).sight;
+   check(atRest && atRest.y<p.y-17 && atRest.y>p.y-38,id+' arma na altura do rosto');
+   check(atRest.muzzle.x>p.x+25 && atRest.muzzle.y<p.y-14,key+' cano acima do corpo');
+   for(let i=0;i<720;i++){
+    const a=i*Math.PI/360;
+    p.angle=a;p.face=Math.cos(a)<0?-1:1;p.aimDist=90+(i%4)*100;
+    p.flash=i%2?.1:0;p.gait=i%3?.95:0;p.step=2*a;p.walkX=Math.cos(a+.47);
+    p.focus=id==='iris'&&i%2?1:0;p.casting=i%4?.21:0;
+    const plane=weaponPose(p),s=plane.sight;
+    const target={x:p.x+Math.cos(a)*p.aimDist,y:p.y+Math.sin(a)*p.aimDist};
+    const delta=point=>Math.abs((target.x-point.x)*Math.sin(point.angle)-(target.y-point.y)*Math.cos(point.angle));
+    check(delta(plane)<1e-6 && delta(s)<1e-6,'convergência '+key);
+    check(Math.abs(distance(s,s.muzzle)-s.length)<1e-6 && distance(s,target)>s.length,'cano '+key);
+    const far={x:target.x+Math.cos(a)*250,y:target.y+Math.sin(a)*250};
+    const path=sightPath(s,far);
+    check(path[0]===s.muzzle && distance(path[1],target)<1e-6 && path.at(-1)===far,'traçante '+key);
+    total++;
+   }
+  }
+ }
+ for(const id of ['raul','bento','brasa']){
+  const p=make(id,1).player;
+  for(const key of (id==='raul'?['eco',...specialWeapons]:[p.weapon])){
+   p.weapon=key;
+   for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+    p.angle=a;
+    const pose=weaponPose(p);
+    check(!pose.sight && pose.y===p.y,'posição original de '+id);
+   }
+  }
+ }
+ for(const [id,key,kind] of [['lia','eco','line'],['lia','leque','pellet'],['lia','faisca','electric'],['romeo','sub','pellet'],['romeo','escopeta','pellet'],['iris','eclipse','lance'],['caio','dardo','needle']]){
+  const r=make(id,1),p=r.player;p.weapon=key;p.aimDist=200;r.shoot();
+  const e=r.effects.find(fx=>fx.kind===kind);
+  check(e && e.sight && distance(e.sight.muzzle,weaponPose(p).sight.muzzle)<.001,'origem visual de '+key);
+ }
+ console.log('OK • '+total+' poses de tiro, alinhamento da mira e exceções');
+}
 const combinations=[];
 for(const hero of survivors.map(h=>h.id)){
  for(let stage=1;stage<=4;stage++){
